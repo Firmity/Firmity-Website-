@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next"
 import { canonical } from "@/src/lib/seo"
 import { listPublished, listCategories, categorySlug } from "@/src/lib/blog"
 import { ERP_GUIDES } from "@/src/lib/erp-guides"
+import { listPublishedLinked } from "@/src/lib/site-pages"
 import { VIDEO_TUTORIALS, latestVideoDate, videoEmbedUrl, videoThumbnail } from "@/src/lib/video-tutorials"
 
 // ─── Sitemap ─────────────────────────────────────────────────────────────────
@@ -62,7 +63,11 @@ const STATIC_ROUTES = [
   "/privacy",
   "/terms",
   "/cookie-policy",
+  "/data-rights",
+  "/notices/website-and-demo-enquiries",
+  "/notices/newsletter-signup",
   "/modern-slavery-statement",
+  // /unsubscribe is deliberately absent: a utility form, noindex in PAGE_SEO.
 ]
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -107,5 +112,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     console.error("[SITEMAP_ERR] listPublished failed, omitting blog posts", err)
   }
 
-  return [...staticEntries, videoEntry, ...categoryEntries, ...postEntries]
+  // Marketing Studio "linked" pages (/p/<slug>): not in any nav or listing, so the sitemap is how crawlers
+  // discover them. Pages the editor marked noindex are left out. listPublishedLinked() fails open to [].
+  let studioEntries: MetadataRoute.Sitemap = []
+  try {
+    const pages = await listPublishedLinked()
+    studioEntries = pages
+      .filter((p) => !p.noindex)
+      .map((p) => ({ url: canonical(p.path), lastModified: new Date(p.updated_at) }))
+  } catch (err) {
+    console.error("[SITEMAP_ERR] listPublishedLinked failed, omitting studio pages", err)
+  }
+
+  return [...staticEntries, videoEntry, ...categoryEntries, ...postEntries, ...studioEntries]
 }

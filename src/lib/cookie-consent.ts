@@ -11,7 +11,9 @@
 
 export const CONSENT_COOKIE = "firmity_consent"
 /** Bump when the Cookie/Privacy Policy changes in a way that needs fresh consent. */
-export const CONSENT_POLICY_VERSION = "2026-06-10"
+// Must stay a YYYY-MM-DD date (cookie-consent-store.ts validates it). 2026-10-26 = Privacy Policy v2.0 / DPDP rollout;
+// bumping it re-shows the banner once to returning visitors.
+export const CONSENT_POLICY_VERSION = "2026-10-26"
 export const CONSENT_MAX_AGE_DAYS = 365
 /** Fired on window whenever the stored choice changes. detail = ConsentRecord. */
 export const CONSENT_EVENT = "firmity:consent-changed"

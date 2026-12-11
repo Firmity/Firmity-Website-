@@ -1,12 +1,19 @@
 import type { ReactNode } from "react"
-import type { Metadata } from "next"
+import { buildPageMetadata } from "@/src/lib/seo-store"
 
-export const metadata: Metadata = {
-  title: "Withdraw consent | Firmity",
-  description: "Withdraw your consent to receive marketing from Firmity.",
-  alternates: { canonical: "/unsubscribe" },
+// Metadata comes from PAGE_SEO (/unsubscribe) in src/lib/seo.ts, with a Marketing Studio
+// override from the page_seo table when one exists. Titles there carry no "| Firmity":
+// the root layout's title.template adds it.
+export const revalidate = 86400
+
+export async function generateMetadata() {
+  return buildPageMetadata("/unsubscribe")
 }
 
 export default function Layout({ children }: { children: ReactNode }) {
-  return <>{children}</>
+  return (
+    <>
+      {children}
+    </>
+  )
 }

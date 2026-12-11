@@ -41,7 +41,7 @@ const STATIC_PAGES: SearchResult[] = [
   { title: "Facility Management for Manufacturing Plants", url: "/industries/manufacturing", description: "Facility management for manufacturing plants — breakdown management, PPM scheduling, and compliance records." },
   { title: "Facility Management for Schools & Campuses", url: "/industries/educational", description: "Facility management for schools and campuses — help desk, hostel records, visitor management, and staff attendance." },
   { title: "Facility Management for Residential Societies", url: "/industries/residential", description: "Facility management for residential societies — gate and visitor logs, complaints, and common-area maintenance." },
-  { title: "Preventive Maintenance", url: "/preventive-maintenance", description: "Schedule and auto-trigger PPM cycles. Extend asset lifespan through intelligent, timely interventions." },
+  { title: "Facility Task Automation", url: "/facility-task-automation", description: "Schedule and auto-trigger PPM cycles. Extend asset lifespan through intelligent, timely interventions." },
   { title: "Asset Management", url: "/assets-spares-automation", description: "Live asset registry with lifecycle alerts, AMC tracking, and warranty expiry notifications." },
   { title: "Complaint Management", url: "/complaint-helpdesk-automation", description: "QR-based ticket raising from any location, assigned and tracked with a full audit trail." },
   { title: "Inventory & Vendor Management", url: "/inventory-vendor-automation-erp", description: "Stock tracking, auto-reorder triggers, and vendor workflows — purchase to delivery in one place." },

@@ -4,7 +4,8 @@
 // which search and AI crawlers that don't execute JS never saw.
 import { JsonLd } from "@/src/components/json-ld"
 import { getPageSeo } from "@/src/lib/seo-store"
-import { SITE } from "@/src/lib/seo"
+import { SITE, faqJsonLd } from "@/src/lib/seo"
+import { HOME_FAQ } from "@/src/lib/home-faq"
 import { listPublished, updatedLabel } from "@/src/lib/blog"
 import FirmityHome, { type LatestPost } from "./home-client"
 
@@ -33,7 +34,7 @@ function softwareApplicationJsonLd() {
     applicationSubCategory: "Facility management software (CMMS and ERP)",
     operatingSystem: "Web, Android, iOS",
     description:
-      "Firmity is a cloud-based facility management platform that combines CMMS and ERP workflows: preventive maintenance, assets, complaints, inventory, visitors, attendance, payroll and expenses.",
+      "Firmity is a cloud-based facility management platform that combines CMMS and ERP workflows: preventive maintenance, assets, complaints, inventory, visitors, attendance, payroll and expenses. DPDP certified and ISO 27001 certified.",
     featureList: FEATURE_LIST,
     areaServed: { "@type": "Country", name: "India" },
     publisher: {
@@ -86,6 +87,9 @@ export default async function HomePage() {
   return (
     <>
       <JsonLd data={softwareApplicationJsonLd()} />
+      {/* FAQPage markup mirrors the visible FAQ (src/lib/home-faq.ts), which now
+          includes the DPDP certification answer. */}
+      <JsonLd data={faqJsonLd([...HOME_FAQ])} />
       {custom ? <JsonLd data={custom} /> : null}
       <FirmityHome initialPosts={initialPosts} initialCaseStudies={caseStudyPosts} />
     </>

@@ -8,7 +8,7 @@
 //     Privacy Policy's numbering.
 //   • Keep CONSENT_POLICY_VERSION in src/lib/cookie-consent.ts in step when a
 //     change needs fresh consent.
-// Last Updated: 10-06-2026
+// Last Updated: October 2026 (matches the Privacy Policy v2.0; CONSENT_POLICY_VERSION = 2026-10-26)
 // Design language: same as /privacy and /terms.
 
 import { Navigation } from "@/src/components/navigation"
@@ -72,7 +72,7 @@ export default function CookiePolicyPage() {
                 Cookie Policy
               </h1>
               <p className="text-[13px] font-light text-white/[0.45] mt-2">
-                Last Updated: 10 June 2026
+                Last Updated: October 2026
               </p>
               <p className="text-[13.5px] font-light text-white/[0.5] leading-[1.85] max-w-2xl mt-4">
                 This Cookie Policy explains how{" "}

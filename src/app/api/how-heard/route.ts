@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server"
 import nodemailer from "nodemailer"
 import { isTrustedOrigin, FORBIDDEN_BODY } from "@/src/lib/request-guard"
+import { clientIp, makeRateLimiter, readJsonBody } from "@/src/lib/public-route"
+import { hashIp } from "@/src/lib/cookie-consent-store"
 
 // Backend for the "How did you hear about Firmity?" widget (homepage section +
 // post-contact-form/post-overview-form/post-brochure-download re-asks — see
@@ -8,6 +10,12 @@ import { isTrustedOrigin, FORBIDDEN_BODY } from "@/src/lib/request-guard"
 // /api/contact's transporter setup exactly: same EMAIL_USER/EMAIL_PASS gmail
 // account, same RECEIVER_EMAIL inbox (firmity9@gmail.com today), so there's
 // one place to change delivery config for both forms.
+//
+// Hardening (2026-12): body-size cap + per-IP rate limit (it sends an email per call, so it
+// could be flooded), and a generic error instead of echoing err.message to the browser.
+// Response shape is unchanged: { success: boolean, error?: string }.
+
+export const runtime = "nodejs"
 
 // Keep in sync with HowDidYouHearFormProps["source"] in how-did-you-hear-form.tsx.
 // Unrecognized values (shouldn't happen from our own call sites, but this is a
@@ -19,26 +27,47 @@ const SOURCE_LABELS: Record<string, string> = {
   "brochure-form": "Post-Brochure-Download",
 }
 
+const MAX_ANSWER_LEN = 200
+const MAX_DETAIL_LEN = 1000
+
+// 20 / 10 min per IP: one visitor submits this once or twice; an office behind one NAT still fits.
+const limited = makeRateLimiter(10 * 60 * 1000, 20)
+
 export async function POST(req: Request) {
-  // Bot guard — see src/lib/request-guard.ts. This route has no PII fields
-  // for a bot to harvest, but it can still be flooded to spam the inbox, so
-  // it gets the same check as /api/contact and /api/brochure.
+  // Bot guard — see src/lib/request-guard.ts.
   if (!isTrustedOrigin(req)) {
     return NextResponse.json(FORBIDDEN_BODY, { status: 403 })
   }
 
+  const body = await readJsonBody(req, 4096)
+  if (!body.ok) {
+    return NextResponse.json({ success: false, error: body.error }, { status: body.status })
+  }
+  const { source, howHeard, detail } = body.value as {
+    source?: unknown
+    howHeard?: unknown
+    detail?: unknown
+  }
+
+  if (typeof howHeard !== "string" || howHeard.trim().length === 0) {
+    return NextResponse.json({ success: false, error: "Missing answer" }, { status: 400 })
+  }
+  if (howHeard.length > MAX_ANSWER_LEN || (typeof detail === "string" && detail.length > MAX_DETAIL_LEN)) {
+    return NextResponse.json({ success: false, error: "Answer is too long" }, { status: 400 })
+  }
+  if (howHeard === "Other (please specify)" && (typeof detail !== "string" || detail.trim().length === 0)) {
+    return NextResponse.json({ success: false, error: "Missing detail for 'Other'" }, { status: 400 })
+  }
+
+  const ipKey = hashIp(clientIp(req)) ?? clientIp(req)
+  if (limited(ipKey)) {
+    return NextResponse.json({ success: false, error: "Too many requests. Please try again later." }, { status: 429 })
+  }
+
+  const sourceLabel = SOURCE_LABELS[typeof source === "string" ? source : ""] ?? "Homepage"
+  const detailText = typeof detail === "string" ? detail.trim() : ""
+
   try {
-    const { source, howHeard, detail } = await req.json()
-
-    if (typeof howHeard !== "string" || howHeard.trim().length === 0) {
-      return NextResponse.json({ success: false, error: "Missing answer" }, { status: 400 })
-    }
-    if (howHeard === "Other (please specify)" && (typeof detail !== "string" || detail.trim().length === 0)) {
-      return NextResponse.json({ success: false, error: "Missing detail for 'Other'" }, { status: 400 })
-    }
-
-    const sourceLabel = SOURCE_LABELS[typeof source === "string" ? source : ""] ?? "Homepage"
-
     const transporter = nodemailer.createTransport({
       service: "gmail",
       auth: {
@@ -53,15 +82,18 @@ export async function POST(req: Request) {
       subject: `How did you hear about Firmity? (${sourceLabel})`,
       text: `
 Source: ${sourceLabel}
-Answer: ${howHeard}${detail ? `\nDetails: ${detail}` : ""}
+Answer: ${howHeard}${detailText ? `\nDetails: ${detailText}` : ""}
 Submitted: ${new Date().toISOString()}
       `,
     })
 
     return NextResponse.json({ success: true })
   } catch (error) {
-    const err = error as Error
-    console.error("[how-heard] submit error:", err)
-    return NextResponse.json({ success: false, error: err.message }, { status: 500 })
+    // Full detail stays in the server log; the browser only gets a generic message.
+    console.error("[HOW_HEARD_SEND_FAILED]", (error as Error).message)
+    return NextResponse.json(
+      { success: false, error: "We could not record your answer right now. Please try again later." },
+      { status: 500 },
+    )
   }
 }

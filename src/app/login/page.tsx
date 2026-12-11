@@ -69,7 +69,7 @@ export default function LoginPage() {
           <Link href="/" className="mb-7 inline-block">
             <Image src="/firmity.png" alt="Firmity" width={128} height={40} className="mx-auto object-contain" />
           </Link>
-          <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#8aa0d8]">Firmity Platform</p>
+          <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#8aa0d8]">Firmity CMMS</p>
           <h1 className="font-serif text-[clamp(2rem,4vw,2.8rem)] font-light text-[#111d35]">Welcome back</h1>
           <p className="mt-2 text-[14px] font-light text-[#7c8aa5]">Choose how you'd like to sign in.</p>
         </div>

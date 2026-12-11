@@ -6,7 +6,7 @@
 // Anything new the editor can produce must be allowed in
 // lib/blog.ts::sanitizeContent, or it is stripped when the post is saved.
 
-import { useCallback, useMemo, useRef } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { useEditor, EditorContent } from "@tiptap/react";
 import { DragHandle } from "@tiptap/extension-drag-handle-react";
 import { GripVertical } from "lucide-react";
@@ -17,6 +17,7 @@ import { SlashMenu } from "./editor/slash-menu";
 import { Toolbar } from "./editor/toolbar";
 import { BubbleToolbar } from "./editor/bubble-toolbar";
 import { ImageAltBar, TableBar } from "./editor/context-bars";
+import { LinkDialog } from "./link-dialog";
 
 // Editor-only affordances layered on top of BLOG_PROSE: flag images with no
 // alt text, highlight the selected image, show table cell selection, and
@@ -50,6 +51,8 @@ export function RichEditor({ value, onChange }: { value: string; onChange: (html
   // Slash-menu items call back into actions that need the editor instance,
   // which doesn't exist yet when the extensions are built — hence the ref.
   const actionsRef = useRef({ pickImage: () => {}, insertYoutube: () => {} });
+  // Link dialog (replaces window.prompt): null = closed, otherwise the URL of the link under the cursor.
+  const [linkDialog, setLinkDialog] = useState<{ initial: string } | null>(null);
 
   const extensions = useMemo(
     () =>
@@ -110,14 +113,22 @@ export function RichEditor({ value, onChange }: { value: string; onChange: (html
   const setLink = useCallback(() => {
     if (!editor) return;
     const prev = editor.getAttributes("link").href as string | undefined;
-    const url = window.prompt("Link URL", prev || "https://");
-    if (url === null) return;
-    if (url.trim() === "") {
-      editor.chain().focus().extendMarkRange("link").unsetLink().run();
-      return;
-    }
-    editor.chain().focus().extendMarkRange("link").setLink({ href: url.trim() }).run();
+    setLinkDialog({ initial: prev || "" });
   }, [editor]);
+
+  // The editor keeps its selection while the dialog has focus, so the link applies to what was selected.
+  const applyLink = useCallback(
+    (url: string) => {
+      setLinkDialog(null);
+      if (!editor) return;
+      if (url.trim() === "") {
+        editor.chain().focus().extendMarkRange("link").unsetLink().run();
+        return;
+      }
+      editor.chain().focus().extendMarkRange("link").setLink({ href: url.trim() }).run();
+    },
+    [editor],
+  );
 
   const pickImage = useCallback(() => fileRef.current?.click(), []);
 
@@ -159,6 +170,7 @@ export function RichEditor({ value, onChange }: { value: string; onChange: (html
       </DragHandle>
       <EditorContent editor={editor} className="pl-10 pr-5 py-4" />
       <SlashMenu handlers={slashHandlers} />
+      {linkDialog && <LinkDialog initialUrl={linkDialog.initial} onSubmit={applyLink} onClose={() => setLinkDialog(null)} />}
       <div className="flex justify-end gap-3 border-t border-[#eef3f9] px-4 py-1.5 text-[11.5px] text-[#a0aec0]">
         <span>{counts.words()} words</span>
         <span>{counts.characters()} characters</span>

@@ -1,60 +1,3 @@
-// // Renders the per-page JSON-LD saved in the SEO tab (page_seo.json_ld), if any.
-// // When nothing is saved, falls back to a plain page-type entity for pages that
-// // have a natural schema.org type (About, Contact, Resources hub, Blog).
-// // Server component — safe to drop into any route layout.
-// import { getPageSeo } from "@/src/lib/seo-store";
-// import { JsonLd } from "@/src/components/json-ld";
-// import { PAGE_SEO, SITE, canonical } from "@/src/lib/seo";
-
-// const DEFAULT_PAGE_TYPES: Record<string, string> = {
-//   "/about": "AboutPage",
-//   "/contact": "ContactPage",
-//   "/resources": "CollectionPage",
-//   "/blog": "Blog",
-// };
-
-// export async function PageJsonLd({ path }: { path: string }) {
-//   const row = await getPageSeo(path);
-//   if (row?.json_ld) return <JsonLd data={row.json_ld as Record<string, unknown>} />;
-
-//   const type = DEFAULT_PAGE_TYPES[path];
-//   const seo = PAGE_SEO[path];
-//   if (!type || !seo) return null;
-//   return (
-//     <JsonLd
-//       data={{
-//         "@context": "https://schema.org",
-//         "@type": type,
-//         name: seo.title,
-//         description: seo.description,
-//         url: canonical(path),
-//         isPartOf: { "@type": "WebSite", name: SITE.name, url: SITE.url },
-//       }}
-//     />
-//   );
-// }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // src/components/seo-json-ld.tsx
 // Server component — safe to drop into any route layout.
 // Generates a maximalist linked @graph: Organization (17 Pan-India locations),
@@ -72,6 +15,11 @@ const DEFAULT_PAGE_TYPES: Record<string, string> = {
   "/resources": "CollectionPage",
   "/resources/video-tutorials": "CollectionPage",
   "/blog": "Blog",
+  "/privacy": "WebPage",
+  "/cookie-policy": "WebPage",
+  "/data-rights": "WebPage",
+  "/notices/website-and-demo-enquiries": "WebPage",
+  "/notices/newsletter-signup": "WebPage",
   "/sg": "WebPage",
   "/features": "ItemPage",
   "/facility-survey": "WebPage",
@@ -236,7 +184,7 @@ const ORGANIZATION_SCHEMA = {
     {
       "@type": "ContactPoint",
       telephone: "+91-9797039690",
-      email: "sales@firmity.in", // PLACEHOLDER: Update if official contact email differs
+      email: "sales@firmity.in",
       contactType: "sales",
       areaServed: ["IN", "SG", "AE", "US", "CA", "GB", "EU"],
       availableLanguage: ["English", "Hindi"],
@@ -251,7 +199,7 @@ const ORGANIZATION_SCHEMA = {
     {
       "@type": "ContactPoint",
       telephone: "+91-9797039690",
-      email: "sales@firmity.in", // was demo@firmity.in (placeholder); sales@ is the address shown on /contact and the footer. Set a dedicated support address here if one exists.
+      email: "dpo@ufirm.in", // technical support / data-protection contact (confirmed 2026-12); sales stays sales@firmity.in above
       contactType: "technical support",
       areaServed: ["IN", "SG", "AE", "US", "CA", "GB", "EU"],
       availableLanguage: ["English", "Hindi"],
@@ -299,18 +247,13 @@ const ORGANIZATION_SCHEMA = {
     },
     {
       "@type": "EducationalOccupationalCredential",
-      credentialCategory: "Data Privacy & Compliance Standards",
-      name: "Digital Personal Data Protection Act (DPDP) Compliant",
+      credentialCategory: "Data Privacy Certification",
+      name: "DPDP Certified (Digital Personal Data Protection)",
     },
     {
       "@type": "EducationalOccupationalCredential",
       credentialCategory: "Global Data Protection Regulation",
       name: "GDPR Compliant",
-    },
-    {
-      "@type": "EducationalOccupationalCredential",
-      credentialCategory: "Security Framework",
-      name: "SOC 2 (In Process / Alignment)",
     },
   ],
   hasOfferCatalog: { "@id": `${SITE.url}/#offer-catalog` },
@@ -331,7 +274,7 @@ const SOFTWARE_APPLICATION_SCHEMA = {
   operatingSystem: "Web Desktop, iOS, Android",
   softwareVersion: "2.5",
   description:
-    "Integrated enterprise facility management platform combining CMMS, ERP, IoT integrations, AI attendance, QR ticket routing, statutory payroll, and asset lifetime management across commercial, industrial, and residential real estate.",
+    "Integrated enterprise facility management platform combining CMMS, ERP, IoT integrations, AI attendance, QR ticket routing, statutory payroll, and asset lifetime management across commercial, industrial, and residential real estate. DPDP certified and ISO 27001 certified.",
   areaServed: [
     { "@type": "Country", name: "India", identifier: "IN" },
     { "@type": "Country", name: "Singapore", identifier: "SG" },
@@ -355,6 +298,7 @@ const SOFTWARE_APPLICATION_SCHEMA = {
     "Statutory Payroll ERP (PF, ESI, TDS, GST Compliance)",
     "Facility Expense & Budget ERP with Maker-Checker Approvals",
     "Third-party Hardware Integration (ZKTeco Biometrics, BACnet BMS, WhatsApp API, ERPs)",
+    "DPDP-certified data protection: consent notices, one-step consent withdrawal, data-rights requests and a named Data Protection Officer",
   ],
 };
 

@@ -35,6 +35,8 @@ export interface PageSeo {
   title: string;        // page <title> (the "%s" in the root template)
   description: string;  // 150–160 chars ideal
   keywords?: string[];
+  /** Utility pages (e.g. /unsubscribe) that should not be indexed. Studio overrides still win. */
+  noindex?: boolean;
 }
 
 // The company's cross-cutting keyword themes (facility management + CMMS,
@@ -62,8 +64,8 @@ export const PAGE_SEO: Record<string, PageSeo> = {
   "/": {
     title: "Firmity — Facility Management, CMMS & ERP Software in India",
     description:
-      "AI-powered facility management, CMMS & ERP software for India. Automate maintenance, assets, inventory, payroll and compliance with real-time visibility.",
-    keywords: [...BASE_KEYWORDS, "facility maintenance software", "FM software India"],
+      "DPDP-certified facility management, CMMS & ERP software for India. Automate maintenance, assets, inventory, payroll and compliance with real-time visibility.",
+    keywords: [...BASE_KEYWORDS, "facility maintenance software", "FM software India", "DPDP certified software", "DPDP compliant facility management software"],
   },
   "/about": {
     title: "About Firmity",
@@ -181,7 +183,9 @@ export const PAGE_SEO: Record<string, PageSeo> = {
   },
   "/privacy": {
     title: "Privacy Policy",
-    description: "How Firmity and UFIRM Technologies collect, use and protect your data.",
+    description:
+      "Firmity is DPDP certified. How UFIRM Technologies collects, uses, protects and deletes your personal data, and how to use your rights under the DPDP Act.",
+    keywords: ["Firmity privacy policy", "DPDP certified", "DPDP Act 2023", "data protection India", "UFIRM Technologies privacy"],
   },
   "/privacy-policy": {
     title: "Privacy Policy",
@@ -191,6 +195,37 @@ export const PAGE_SEO: Record<string, PageSeo> = {
     title: "Terms & Conditions",
     description:
       "The terms and conditions governing your use of the Firmity facility management platform, software and related services.",
+  },
+  // ─── Legal / DPDP pages (added 2026-12). Titles carry no "| Firmity": the root
+  // layout's title.template adds it (the old per-page layouts doubled it).
+  "/cookie-policy": {
+    title: "Cookie Policy",
+    description:
+      "How Firmity (Ufirm Technologies Private Limited) uses cookies, how consent works under the DPDP Act, 2023, and how to change or withdraw your choice.",
+    keywords: ["Firmity cookie policy", "cookie consent DPDP", "cookie preferences"],
+  },
+  "/data-rights": {
+    title: "Your Data Rights",
+    description:
+      "Ask Firmity for access, correction or erasure of your personal data, nominate someone to act for you, or make a complaint to our Data Protection Officer.",
+    keywords: ["DPDP data rights", "data erasure request", "data access request", "Firmity DPO", "data principal rights India"],
+  },
+  "/unsubscribe": {
+    title: "Withdraw Consent",
+    description: "Withdraw your consent to receive marketing email and WhatsApp messages from Firmity. We act on it straight away.",
+    noindex: true,
+  },
+  "/notices/website-and-demo-enquiries": {
+    title: "Privacy Notice: Website and Demo Enquiries",
+    description:
+      "What Firmity collects when you send a demo or contact request, why, how long we keep it, and how to withdraw consent, use your rights or complain.",
+    keywords: ["Firmity privacy notice", "DPDP notice", "demo enquiry data"],
+  },
+  "/notices/newsletter-signup": {
+    title: "Privacy Notice: Newsletter Sign-up",
+    description:
+      "What Firmity collects when you sign up for our newsletter, why, and how to withdraw consent, use your rights or make a complaint.",
+    keywords: ["Firmity newsletter privacy notice", "DPDP notice", "newsletter consent"],
   },
   "/modern-slavery-statement": {
     title: "Modern Slavery Statement",
@@ -340,6 +375,11 @@ export const SEO_ROUTES: { path: string; label: string }[] = [
   { path: "/industries/residential", label: "Industries — Residential" },
   { path: "/privacy", label: "Privacy Policy" },
   { path: "/terms", label: "Terms & Conditions" },
+  { path: "/cookie-policy", label: "Cookie Policy" },
+  { path: "/data-rights", label: "Your Data Rights" },
+  { path: "/unsubscribe", label: "Withdraw Consent" },
+  { path: "/notices/website-and-demo-enquiries", label: "Privacy Notice — Website & Demo Enquiries" },
+  { path: "/notices/newsletter-signup", label: "Privacy Notice — Newsletter Sign-up" },
   { path: "/modern-slavery-statement", label: "Modern Slavery Statement" },
 ];
 
@@ -354,6 +394,7 @@ export function buildMetadata(path: string): Metadata {
     title: seo.title,
     description: seo.description,
     alternates: { canonical: url },
+    ...(seo.noindex ? { robots: { index: false, follow: true } } : {}),
     openGraph: {
       title: seo.title,
       description: seo.description,
@@ -402,7 +443,14 @@ export function organizationJsonLd() {
     url: SITE.url,
     logo: `${SITE.url}/firmity.png`,
     description:
-      "AI-powered facility management, CMMS and ERP platform for maintenance, assets, inventory, payroll, expenses, workforce and compliance.",
+      "AI-powered facility management, CMMS and ERP platform for maintenance, assets, inventory, payroll, expenses, workforce and compliance. DPDP certified and ISO 27001 certified.",
+    hasCredential: [
+      {
+        "@type": "EducationalOccupationalCredential",
+        credentialCategory: "Data Privacy Certification",
+        name: "DPDP Certified (Digital Personal Data Protection)",
+      },
+    ],
     address: {
       "@type": "PostalAddress",
       streetAddress: "H-64, Sector 63",
