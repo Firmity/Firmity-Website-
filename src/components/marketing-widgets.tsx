@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation"
 import { WhatsAppButton } from "@/src/components/whatsapp-button"
 import { AppQrWidget } from "@/src/components/app-qr-widget"
+import { SurveyFab } from "@/src/components/survey-fab"
 
 // Widgets that belong on public/marketing pages only — never on authenticated
 // or operational screens (admin, survey-taking, staff, blog-admin), which have
@@ -55,8 +56,11 @@ export function MarketingWidgets() {
   // pointer-events juggling). Right gutter keeps the old 24/40/64px scale
   // (px-6 sm:px-10 lg:px-16). gap-3 = the 12px QR→WhatsApp spacing that was
   // tuned before. Order: QR on top, WhatsApp at the bottom (unchanged).
+  // 2026-12: on mobile the survey button joins the column at the very top, above QR + WhatsApp,
+  // once the homepage survey popup has been closed (renders nothing otherwise; see survey-fab.tsx).
   return (
     <div className="fixed bottom-5 right-6 z-40 flex flex-col items-end gap-3 sm:right-10 lg:right-16">
+      <SurveyFab />
       <AppQrWidget />
       <WhatsAppButton />
     </div>

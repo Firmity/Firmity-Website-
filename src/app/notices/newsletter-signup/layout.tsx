@@ -1,12 +1,21 @@
 import type { ReactNode } from "react"
-import type { Metadata } from "next"
+import { buildPageMetadata } from "@/src/lib/seo-store"
+import { PageJsonLd } from "@/src/components/seo-json-ld"
 
-export const metadata: Metadata = {
-  title: "Privacy notice: newsletter sign-up | Firmity",
-  description: "What Firmity collects when you sign up for the newsletter, why, and how to withdraw consent, use your rights or complain.",
-  alternates: { canonical: "/notices/newsletter-signup" },
+// Metadata comes from PAGE_SEO (/notices/newsletter-signup) in src/lib/seo.ts, with a Marketing Studio
+// override from the page_seo table when one exists. Titles there carry no "| Firmity":
+// the root layout's title.template adds it.
+export const revalidate = 86400
+
+export async function generateMetadata() {
+  return buildPageMetadata("/notices/newsletter-signup")
 }
 
 export default function Layout({ children }: { children: ReactNode }) {
-  return <>{children}</>
+  return (
+    <>
+      <PageJsonLd path="/notices/newsletter-signup" />
+      {children}
+    </>
+  )
 }

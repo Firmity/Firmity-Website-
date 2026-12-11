@@ -1,310 +1,3 @@
-// "use client"
-
-// import { Navigation } from "@/src/components/navigation"
-// import { Footer } from "@/src/components/footer"
-// import { BrochureDownloadForm } from "@/src/components/brochure-download-form"
-// import { SurveyPopup } from "@/src/components/survey-popup"
-// import { ClientsCarousel } from "@/src/components/clients-carousel"
-// import Link from "next/link"
-// import Image from "next/image"
-// import { CheckCircle, ArrowRight, Play } from "lucide-react"
-// import { useState, useEffect } from "react"
-
-// export default function Home() {
-//   const [videoOpen, setVideoOpen] = useState(false)
-
-//   useEffect(() => {
-//     setVideoOpen(true)
-//   }, [])
-
-//   const videoUrl = process.env.NEXT_PUBLIC_VIDEO_URL || '';
-
-//   const benefits = [
-//     {
-//       title: "Centralized records enable faster decision-making",
-//       icon: "📊",
-//     },
-//     {
-//       title: "Automated task alerts ensure nothing is missed",
-//       icon: "🔔",
-//     },
-//     {
-//       title: "Integrated modules boost team coordination and speed",
-//       icon: "⚡",
-//     },
-//   ]
-
-//   const pillars = [
-//     {
-//       title: "Productivity",
-//       description:
-//         "Scheduled PPM extends asset life. Digital logs support better upkeep planning. Smart tracking reduces wear and tear.",
-//       icon: "🚀",
-//     },
-//     {
-//       title: "Longevity",
-//       description:
-//         "Planned preventive maintenance increases equipment lifespan. Real-time monitoring enables proactive interventions.",
-//       icon: "⏱️",
-//     },
-//     {
-//       title: "Sustainability",
-//       description:
-//         "Efficient resource use cuts waste. Paperless operations promote eco-friendliness. Smart access control lowers energy use.",
-//       icon: "🌱",
-//     },
-//   ]
-
-//   return (
-//     <>
-//       <Navigation />
-//       <main>
-//         {/* Hero Section */}
-//         <section className="bg-gradient-to-br from-primary/5 to-background py-16 md:py-24">
-//           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-//             <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
-//               <div className="space-y-6">
-//                 <div className="inline-block bg-primary/10 text-primary px-4 py-2 rounded-full text-sm font-semibold">
-//                   Powered by Technology
-//                 </div>
-//                 <h1 className="text-4xl md:text-5xl font-bold text-foreground text-balance">
-//                   The Complete Facility Management Software Suite
-//                 </h1>
-//                 <p className="text-lg text-foreground/80">
-//                   Firmity is a smart, integrated facility management software built to simplify operations, enhance
-//                   visibility, and empower teams with real-time control over maintenance, assets, workforce, and
-//                   compliance—digitally and efficiently.
-//                 </p>
-//                 <div className="flex gap-4">
-//                   <Link
-//                     href="/contact"
-//                     className="bg-primary text-primary-foreground px-8 py-3 rounded-lg hover:bg-secondary transition-colors font-semibold flex items-center gap-2"
-//                   >
-//                     Book Tech Demo <ArrowRight size={20} />
-//                   </Link>
-//                   {/* <Link
-//                     href="/pricing"
-//                     className="border-2 border-primary text-primary px-8 py-3 rounded-lg hover:bg-primary/10 transition-colors font-semibold"
-//                   >
-//                   </Link> */}
-//                 </div>
-//               </div>
-// <div className="bg-gradient-to-br from-primary/10 to-primary/5 rounded-2xl p-8 flex items-center justify-center min-h-80">
-//                 <Image
-//                   src="/Home_page.png"
-//                   alt="Firmity Dashboard - Cloud-Based Facility Management"
-//                   width={800}
-//                   height={800}
-//                   className="w-full h-full object-cover rounded-lg"
-//                   priority
-//                 />
-//               </div>
-//             </div>
-//           </div>
-//         </section>
-
-//         {/* Problem Statement */}
-//         <section className="py-16 md:py-20 bg-background">
-//           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-//             <h2 className="text-3xl md:text-4xl font-bold text-center mb-8 text-foreground">
-//               Real Challenges, Real Solutions
-//             </h2>
-//             <div className="bg-primary/5 border border-primary/20 rounded-xl p-8 space-y-4">
-//               <p className="text-lg text-foreground/90">
-//                 Imagine missing an AMC renewal, overlooking a water tank cleaning schedule, or losing track of vendor
-//                 payments—these are everyday challenges Firmity solves.
-//               </p>
-//               <p className="text-lg text-foreground/90">Experience how technology can simplify facility management.</p>
-//             </div>
-//           </div>
-//         </section>
-
-//         {/* Core Benefits */}
-//         <section className="py-16 md:py-20 bg-background">
-//           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-//             <h2 className="text-3xl md:text-4xl font-bold text-center mb-12 text-foreground">Why Choose Firmity</h2>
-//             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-//               {benefits.map((benefit, index) => (
-//                 <div
-//                   key={index}
-//                   className="bg-card border border-border rounded-lg p-6 space-y-4 hover:shadow-lg transition-shadow"
-//                 >
-//                   <div className="text-4xl">{benefit.icon}</div>
-//                   <h3 className="font-semibold text-foreground text-lg">{benefit.title}</h3>
-//                 </div>
-//               ))}
-//             </div>
-//           </div>
-//         </section>
-
-//         {/* Three Pillars */}
-//         <section className="py-16 md:py-20 bg-primary/5">
-//           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-//             <h2 className="text-3xl md:text-4xl font-bold text-center mb-12 text-foreground">Built on Three Pillars</h2>
-//             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-//               {pillars.map((pillar, index) => (
-//                 <div key={index} className="bg-background rounded-lg p-8 space-y-4 border border-border">
-//                   <div className="text-5xl">{pillar.icon}</div>
-//                   <h3 className="text-2xl font-bold text-foreground">{pillar.title}</h3>
-//                   <p className="text-foreground/80">{pillar.description}</p>
-//                 </div>
-//               ))}
-//             </div>
-//           </div>
-//         </section>
-
-//         {/* Features Preview */}
-//         <section className="py-16 md:py-20 bg-background">
-//           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-//             <h2 className="text-3xl md:text-4xl font-bold text-center mb-12 text-foreground">
-//               Comprehensive Management Modules
-//             </h2>
-//             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-//               {[
-//                 "Cloud-based Facility Records",
-//                 "Planned Preventive Maintenance",
-                
-//                 "Complaint Management System",
-//                 "Asset Management & Alerts",
-//                 "Inventory Purchase & Stock",
-//                 "Staff Attendance & Leave",
-//                 "Visitor Management & Records",
-//               ].map((feature, index) => (
-//                 <div
-//                   key={index}
-//                   className="flex items-start gap-4 p-4 bg-primary/5 rounded-lg border border-primary/20"
-//                 >
-//                   <CheckCircle size={24} className="text-primary flex-shrink-0 mt-1" />
-//                   <span className="text-foreground font-medium">{feature}</span>
-//                 </div>
-//               ))}
-//             </div>
-//           </div>
-//         </section>
-
-//         {/* Video and Brochure Section */}
-//         <section className="py-16 md:py-20 bg-background">
-//           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-//             <h2 className="text-3xl md:text-4xl font-bold text-center mb-12 text-foreground">See Firmity in Action</h2>
-//             <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-start">
-//               {/* Brochure Form - Left side */}
-//               <div>
-//                 <BrochureDownloadForm />
-//               </div>
-
-//               {/* Video and Content - Right side */}
-//               <div className="space-y-6">
-//                 <div
-//                   onClick={() => setVideoOpen(true)}
-//                   className="group cursor-pointer bg-gradient-to-br from-primary/20 to-primary/10 rounded-xl overflow-hidden hover:shadow-lg transition-all"
-//                 >
-//                   <div className="aspect-video flex items-center justify-center">
-//                     <div className="text-center space-y-4">
-//                       <div className="group-hover:scale-110 transition-transform">
-//                         <Play size={80} className="text-primary mx-auto" />
-//                       </div>
-//                       <p className="text-lg font-semibold text-foreground">Click to Watch Demo Video</p>
-//                     </div>
-//                   </div>
-//                 </div>
-
-//                 <div>
-//                   <h3 className="text-2xl font-bold text-foreground mb-3">Complete Facility Management Platform</h3>
-//                   <p className="text-foreground/80 mb-4">
-//                     Watch our comprehensive demo to understand how Firmity streamlines your facility operations with
-//                     integrated digital tools.
-//                   </p>
-//                   <ul className="space-y-2">
-//                     <li className="flex items-start gap-3">
-//                       <CheckCircle size={20} className="text-primary flex-shrink-0 mt-1" />
-//                       <span className="text-foreground">Real-time asset tracking and maintenance</span>
-//                     </li>
-//                     <li className="flex items-start gap-3">
-//                       <CheckCircle size={20} className="text-primary flex-shrink-0 mt-1" />
-//                       <span className="text-foreground">Visitor and staff management</span>
-//                     </li>
-//                     <li className="flex items-start gap-3">
-//                       <CheckCircle size={20} className="text-primary flex-shrink-0 mt-1" />
-//                       <span className="text-foreground">Digital compliance and reporting</span>
-//                     </li>
-//                   </ul>
-//                 </div>
-//               </div>
-//             </div>
-//           </div>
-//         </section>
-
-//         {/* Clients Section */}
-//         <section className="py-16 md:py-20 bg-background">
-//           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-//             <div className="text-center mb-12">
-//               <p className="text-primary font-semibold mb-2">TRUSTED BY LEADING COMPANIES</p>
-//               <h2 className="text-3xl md:text-4xl font-bold text-foreground">Companies Using Firmity</h2>
-//             </div>
-
-//             <ClientsCarousel />
-
-//             <div className="mt-12 text-center">
-//               <p className="text-foreground/80 text-lg mb-6">
-//                 Join hundreds of facility managers and organizations transforming their operations with Firmity
-//               </p>
-//               <Link
-//                 href="/contact"
-//                 className="inline-flex items-center gap-2 text-primary font-semibold hover:gap-3 transition-all"
-//               >
-//                 Learn how they use Firmity <ArrowRight size={20} />
-//               </Link>
-//             </div>
-//           </div>
-//         </section>
-
-//         {/* CTA Section */}
-//         <section className="py-16 md:py-20 bg-primary text-primary-foreground">
-//           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
-//             <h2 className="text-3xl md:text-4xl font-bold">Ready to Transform Your Facility Management?</h2>
-//             <div className="flex flex-col sm:flex-row gap-4 justify-center pt-4">
-//               <Link
-//                 href="/contact"
-//                 className="bg-primary-foreground text-primary px-8 py-3 rounded-lg hover:bg-background transition-colors font-semibold"
-//               >
-//               </Link>
-//               <Link
-//                 href="/features"
-//                 className="border-2 border-primary-foreground text-primary-foreground px-8 py-3 rounded-lg hover:bg-primary-foreground/10 transition-colors font-semibold"
-//               >
-//                 Explore Features
-//               </Link>
-//             </div>
-//           </div>
-//         </section>
-//       </main>
-//       <Footer />
-
-//       <VideoModal
-//         isOpen={videoOpen}
-//         onClose={() => setVideoOpen(false)}
-//         videoUrl={videoUrl}
-//         title="Firmity CMMS - Complete Facility Management Software"
-//       />
-//     </>
-//   )
-// }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 "use client"
 
 import { Navigation } from "@/src/components/navigation"
@@ -313,6 +6,8 @@ import { ContactWalkthroughSection } from "@/src/components/contact-walkthrough-
 import { SurveyPopup } from "@/src/components/survey-popup"
 import { ClientsCarousel } from "@/src/components/clients-carousel"
 import { HowDidYouHearSection } from "@/src/components/how-did-you-hear-section"
+import { DpdpCertificationSection } from "@/src/components/dpdp-certification-section"
+import { HOME_FAQ } from "@/src/lib/home-faq"
 import {
   HeroSection,
   ProblemsSection,
@@ -648,36 +343,8 @@ function CustomersSaySection({ initialCaseStudies }: { initialCaseStudies: Lates
 }
 
 // ─── FAQ Section ─────────────────────────────────────────────────────────────
-const FAQ_ITEMS = [
-  {
-    q: "What is Firmity?",
-    a: "Firmity is a cloud-based Computerised Maintenance Management System (CMMS) built for facility and property management teams. It centralises planned preventive maintenance, asset tracking, complaint management, inventory, staff attendance, and visitor management into a single platform.",
-  },
-  {
-    q: "How long does it take to go live?",
-    a: "Most clients are fully operational within 1–2 weeks. We handle data migration, system configuration, and user onboarding as part of every deployment — no extra fees.",
-  },
-  {
-    q: "Does Firmity work on mobile?",
-    a: "Yes. Firmity is fully responsive web app and available as an Android application and Apple iOS app. Technicians can log tasks, scan QR codes, check in, and update work orders from any smartphone — online or offline.",
-  },
-  {
-    q: "Can Firmity manage multiple sites or buildings?",
-    a: "Absolutely. Firmity is built for multi-site operations. Each location has its own asset registry, maintenance schedule, staff roster, and visitor log — all visible from a single management dashboard.",
-  },
-  {
-    q: "Is my data secure?",
-    a: "Yes. All data is encrypted at rest and in transit using AES-256 and TLS 1.3. We operate on ISO 27001-aligned infrastructure with daily backups, role-based access control, and 99.9% uptime SLA.",
-  },
-  {
-    q: "What integrations does Firmity support?",
-    a: "Firmity integrates with access control systems, IoT sensors, accounting tools, HR payroll platforms, and ERP systems via REST APIs and webhooks. Custom integrations are available on Enterprise plans.",
-  },
-  {
-    q: "How is Firmity priced?",
-    a: "Firmity provides clients with access to all of the automation modules and up to 100 users without additional cost.",
-  },
-]
+// FAQ content lives in src/lib/home-faq.ts (shared with the FAQPage JSON-LD in page.tsx).
+const FAQ_ITEMS = HOME_FAQ
 
 function FaqSection() {
   const [openIdx, setOpenIdx] = useState<number | null>(null)
@@ -700,7 +367,7 @@ function FaqSection() {
           FAQ
         </h2>
         <p className="text-[13.5px] font-light leading-[1.8] text-[#000000] max-w-[460px] mb-8">
-          Quick answers to what teams evaluating Firmity ask most — deployment, security, pricing, and integrations.
+          Quick answers to what teams evaluating Firmity ask most — deployment, security and data protection, pricing, and integrations.
         </p>
         <div>
           {FAQ_ITEMS.map(function(item, i) {
@@ -859,6 +526,11 @@ export default function FirmityHome({ initialPosts, initialCaseStudies }: { init
             latest resources and help us get to... and what our customers
             say." Heading is "Browse our latest resources" — see the
             HomeBlogSection function above for that string. */}
+        {/* ── DPDP CERTIFIED — trust/compliance section (2026-12). Sits directly
+            above "Browse our latest resources"; the footer badge links here
+            via /#dpdp-certified. Component: dpdp-certification-section.tsx. */}
+        <DpdpCertificationSection />
+
         <HomeBlogSection initialPosts={initialPosts} />
 
         {/* ── HOW DID YOU HEAR ABOUT US — anonymous attribution pulse-check ──

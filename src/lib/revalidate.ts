@@ -47,3 +47,16 @@ export function revalidateSeo(): void {
     console.error("[REVALIDATE_ERR] seo", err);
   }
 }
+
+/** Studio page builder pages (site_pages): the page's own URL, the sitemap, llms.txt and the footer labels. */
+export function revalidatePages(paths: Array<string | null | undefined> = []): void {
+  try {
+    for (const p of new Set(paths.filter((x): x is string => Boolean(x)))) revalidatePath(p)
+    revalidatePath("/sitemap.xml")
+    revalidatePath("/llms.txt")
+    revalidatePath("/api/footer-pages")
+    revalidatePath("/api/blog-admin/pages/links")
+  } catch (err) {
+    console.error("[REVALIDATE_ERR] pages", err)
+  }
+}

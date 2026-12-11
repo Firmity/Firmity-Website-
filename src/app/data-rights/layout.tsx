@@ -1,13 +1,21 @@
 import type { ReactNode } from "react"
-import type { Metadata } from "next"
+import { buildPageMetadata } from "@/src/lib/seo-store"
+import { PageJsonLd } from "@/src/components/seo-json-ld"
 
-export const metadata: Metadata = {
-  title: "Your Data Rights | Firmity",
-  description:
-    "Ask Firmity for access, correction or erasure of your personal data, nominate someone to act for you, or make a complaint.",
-  alternates: { canonical: "/data-rights" },
+// Metadata comes from PAGE_SEO (/data-rights) in src/lib/seo.ts, with a Marketing Studio
+// override from the page_seo table when one exists. Titles there carry no "| Firmity":
+// the root layout's title.template adds it.
+export const revalidate = 86400
+
+export async function generateMetadata() {
+  return buildPageMetadata("/data-rights")
 }
 
 export default function Layout({ children }: { children: ReactNode }) {
-  return <>{children}</>
+  return (
+    <>
+      <PageJsonLd path="/data-rights" />
+      {children}
+    </>
+  )
 }

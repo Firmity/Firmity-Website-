@@ -94,8 +94,9 @@
 
 import Link from "next/link"
 import Image from "next/image"
-import { useState, useRef, type FormEvent } from "react"
+import { useState, useEffect, useRef, type FormEvent } from "react"
 import { NewsletterNotice } from "@/src/components/consent-notice"
+import { FOOTER_PAGES } from "@/src/lib/page-blocks"
 import { Linkedin, Instagram, Youtube, Mail, MapPin, Loader2, CheckCircle2, AlertCircle } from "lucide-react"
 
 // ─── Footer — rebuilt 2026-09-04 to match Planon's own site footer layout ─────
@@ -165,6 +166,28 @@ const colLink = "text-[13.5px] text-[#1a4a8a] hover:text-[#114dac] hover:underli
 
 const NEWSLETTER_MIN_SUBMIT_MS = 1500
 
+// Footer page link text can be edited in the Marketing Studio (Pages → footer pages). The built-in labels
+// (FOOTER_PAGES) render first and on any failure, so the nine links are never missing or shifted;
+// the fetch result is cached per page load so remounting the footer does not refetch.
+let footerLabelsPromise: Promise<Record<string, string>> | null = null
+function loadFooterLabels(): Promise<Record<string, string>> {
+  if (!footerLabelsPromise) {
+    footerLabelsPromise = fetch("/api/footer-pages")
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`status ${r.status}`))))
+      .then((d: { pages?: { slug: string; label: string }[] }) => {
+        const out: Record<string, string> = {}
+        for (const p of d.pages ?? []) if (p.slug && p.label) out[p.slug] = p.label
+        return out
+      })
+      .catch((err) => {
+        console.warn("[FOOTER_LABELS_FAILED]", err instanceof Error ? err.message : err)
+        footerLabelsPromise = null // allow a retry on the next mount
+        return {}
+      })
+  }
+  return footerLabelsPromise
+}
+
 export function Footer() {
   // Newsletter signup state — wired to /api/newsletter (2026-09-04, per
   // request: "make sure that the Subscribe to our newsletter and Keep in
@@ -178,6 +201,16 @@ export function Footer() {
   const [submitted, setSubmitted] = useState(false)
   const [error, setError] = useState("")
   const mountedAt = useRef(Date.now())
+  const [pageLabels, setPageLabels] = useState<Record<string, string>>({})
+  useEffect(() => {
+    let cancelled = false
+    loadFooterLabels().then((labels) => {
+      if (!cancelled) setPageLabels(labels)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [])
 
   const handleNewsletterSubmit = async (e: FormEvent) => {
     e.preventDefault()
@@ -208,19 +241,48 @@ export function Footer() {
       <div className="max-w-7xl mx-auto px-6 sm:px-10 lg:px-16 py-8">
 
         {/* Brand row */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-7">
-          <Link href="/" className="inline-flex items-start">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5 mb-7">
+          <div className="flex flex-col gap-2">
+            <Link href="/" className="inline-flex items-start">
+              <Image
+                src="/firmity-logo.webp"
+                alt="Firmity Logo"
+                width={110}
+                height={36}
+                className="object-contain"
+              />
+            </Link>
+            <p className="text-[12.5px] text-[#1a4a8a] font-light">
+              Complete Facility Management Software Suite
+            </p>
+          </div>
+
+          {/* DPDP certification badge (2026-12). Links to the homepage trust
+              section (id="dpdp-certified", dpdp-certification-section.tsx);
+              the navbar's useHashScroll resolves "/#id" from any page. */}
+          <Link
+            href="/#dpdp-certified"
+            aria-label="Firmity is DPDP certified. See how we protect your data."
+            className="group inline-flex items-center gap-3.5 self-start sm:self-auto rounded-xl border border-[#dbe5f0] bg-[#f5f8fd] hover:bg-[#eef3f9] hover:border-[#114dac]/40 px-4 py-2.5 transition-colors"
+          >
             <Image
-              src="/firmity-logo.webp"
-              alt="Firmity Logo"
-              width={110}
-              height={36}
-              className="object-contain"
+              src="/images/dpdp-certification.png"
+              alt="DPDP Certified: Digital Personal Data Protection certification badge"
+              width={442}
+              height={415}
+              sizes="64px"
+              className="h-auto w-[60px] flex-shrink-0"
             />
+            <span className="flex flex-col">
+              <span className="text-[14px] font-semibold text-[#114dac] leading-tight">DPDP Certified</span>
+              <span className="text-[11.5px] text-[#1a4a8a] font-light leading-snug mt-0.5">
+                Your data, protected by design
+              </span>
+              <span className="text-[11.5px] font-semibold text-[#2b6cb0] mt-1 group-hover:underline">
+                How we protect it &rarr;
+              </span>
+            </span>
           </Link>
-          <p className="text-[12.5px] text-[#1a4a8a] font-light">
-            Complete Facility Management Software Suite
-          </p>
         </div>
 
         {/* Main grid — 5 columns on desktop, matching Planon's own footer layout */}
@@ -269,19 +331,11 @@ export function Footer() {
                 pages too, so both now link directly instead of via the blog
                 category filter. Labels renamed to their full "<X> Software"
                 form per request, matching the other pillar-page labels below. */}
-            <Link href="/cafm-software" className={colLink}>CAFM Software</Link>
-            <Link href="/cmms-software" className={colLink}>CMMS Software</Link>
-            <Link href="/erp-software" className={colLink}>ERP Software</Link>
-            {/* Remaining 6 pillar pages added 2026-09-30, from the SEO
-                tracker spreadsheet — same "Company" column placement as
-                CAFM/CMMS/ERP above, per the post-page checklist's footer
-                discoverability step. */}
-            <Link href="/asset-management-software" className={colLink}>Asset Management Software</Link>
-            <Link href="/complaint-management-software" className={colLink}>Complaint Management Software</Link>
-            <Link href="/visitor-management-software" className={colLink}>Visitor Management Software</Link>
-            <Link href="/employee-management-software" className={colLink}>Employee Management Software</Link>
-            <Link href="/payroll-management-software" className={colLink}>Payroll Management Software</Link>
-            <Link href="/inventory-management-software" className={colLink}>Inventory Management Software</Link>
+            {/* The nine pillar links below are rendered from FOOTER_PAGES (same order and URLs as before the
+                page builder). Link text comes from the Studio when a footer page is published. */}
+            {FOOTER_PAGES.map((p) => (
+              <Link key={p.slug} href={`/${p.slug}`} className={colLink}>{pageLabels[p.slug] ?? p.label}</Link>
+            ))}
           </div>
 
           {/* Portals */}

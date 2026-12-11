@@ -35,6 +35,17 @@ const SESSION_KEY_CLOSED = "firmity-survey-popup-closed"
 // Freed the bottom-20 rail slot, now used by AppQrWidget (app-qr-widget.tsx).
 const SHOW_STICKY_THUMBNAIL = false
 
+// Mobile "reopen" button (2026-12). On phones, closing the popup leaves a circular
+// survey button at the top of the floating stack (above QR + WhatsApp). That button lives
+// in <SurveyFab /> (survey-fab.tsx, mounted by marketing-widgets.tsx) because it must share
+// the same flex column as the other two; the two talk through these window events so neither
+// imports the other's state.
+//   STATE_EVENT: popup -> button, detail { open, closed }
+//   OPEN_EVENT:  button -> popup, "open the full popup again"
+export const SURVEY_STATE_EVENT = "firmity:survey-popup-state"
+export const SURVEY_OPEN_EVENT = "firmity:open-survey-popup"
+export const SURVEY_CLOSED_SESSION_KEY = SESSION_KEY_CLOSED
+
 export function SurveyPopup() {
   const [isOpen, setIsOpen] = useState(false)
   const [hasBeenClosed, setHasBeenClosed] = useState(false)
@@ -51,6 +62,18 @@ export function SurveyPopup() {
     }, 2800)
     return () => clearTimeout(timer)
   }, [])
+
+  // Reopen from the floating survey button (survey-fab.tsx).
+  useEffect(() => {
+    const reopen = () => setIsOpen(true)
+    window.addEventListener(SURVEY_OPEN_EVENT, reopen)
+    return () => window.removeEventListener(SURVEY_OPEN_EVENT, reopen)
+  }, [])
+
+  // Tell the floating button whether to show: only once the popup has been closed and is not open.
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent(SURVEY_STATE_EVENT, { detail: { open: isOpen, closed: hasBeenClosed } }))
+  }, [isOpen, hasBeenClosed])
 
   const handleClose = () => {
     setIsOpen(false)

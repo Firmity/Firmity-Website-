@@ -1,10 +1,10 @@
 "use client";
-// Marketing Studio chrome: left sidebar (Blog + SEO Optimisation) + sign out.
+// Marketing Studio chrome: left sidebar (Blog, Pages, SEO Optimisation) + sign out.
 // Wraps every authenticated studio page. Login page does NOT use this.
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { FileText, Search, LogOut } from "lucide-react";
+import { FileText, LayoutTemplate, Search, LogOut } from "lucide-react";
 
 export function StudioShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -12,6 +12,7 @@ export function StudioShell({ children }: { children: React.ReactNode }) {
 
   const nav = [
     { href: "/blog-admin", label: "Blog", Icon: FileText, active: pathname === "/blog-admin" || pathname.startsWith("/blog-admin/editor") },
+    { href: "/blog-admin/pages", label: "Pages", Icon: LayoutTemplate, active: pathname.startsWith("/blog-admin/pages") },
     { href: "/blog-admin/seo", label: "SEO Optimisation", Icon: Search, active: pathname.startsWith("/blog-admin/seo") },
   ];
 

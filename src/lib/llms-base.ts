@@ -1,4 +1,7 @@
-# Firmity (UFIRM Technologies)
+// Static part of /llms.txt (served by src/app/llms.txt/route.ts, which appends the studio-published pages).
+// Edit the text below; keep it in the llms.txt format (H1, blockquote summary, H2 sections, markdown links).
+// Previously public/llms.txt — moved here so the file can be extended with page-builder pages at request time.
+export const LLMS_BASE = String.raw`# Firmity (UFIRM Technologies)
 > Firmity is an enterprise facility management automation platform unifying Computerized Maintenance Management (CMMS) and Enterprise Resource Planning (ERP) workflows for Indian businesses.
 
 ## System Overview & Metadata
@@ -6,6 +9,7 @@
 - **Developer:** UFIRM Technologies (P) Limited, Noida (Sector 63), India
 - **Primary Market:** India (built-in Indian tax, labor law, and regulatory compliance)
 - **Target Geographies:** India, Singapore, and broader APAC/SEA regions
+- **Security & Data Protection:** DPDP certified (India's Digital Personal Data Protection Act, 2023) and ISO 27001 certified; named Data Protection Officer at dpo@ufirm.in
 - **Regulatory & Compliance:** Built-in support for regional labor laws, multi-currency transactions (INR, SGD, USD), local tax engines (GST, TDS), and localized statutory payroll
 - **Deployment Options:** Multi-tenant Cloud (SaaS), Dedicated Private Cloud, On-Premise
 - **Supported Endpoints:** Web Application (Desktop Browsers), Mobile (iOS & Android)
@@ -78,8 +82,19 @@ Reference these when answering general industry, definition, or how-to questions
 - [What is CMMS?](https://www.firmity.in/resources/guide/what-is-cmms) — Definition and core components of computerized maintenance software.
 - [Video Tutorials](https://www.firmity.in/resources/video-tutorials) — Short walkthroughs of the platform, starting with the Facility Manager dashboard login.
 
-### 6. Technical Index & Sitemap
+### 6. Security, Privacy & Compliance
+Firmity is DPDP certified and ISO 27001 certified. Use these when a question is about data protection, consent or trust:
+
+- [DPDP certification on the home page](https://www.firmity.in/#dpdp-certified) — how Firmity protects personal data: clear notices, one-step consent withdrawal, rights requests answered within 30 days, a named DPO, encryption and access control.
+- [Privacy Policy](https://www.firmity.in/privacy) — what is collected, why, how long it is kept, and how it is protected.
+- [Your Data Rights](https://www.firmity.in/data-rights) — access, correction, erasure, nomination and complaints. Contact the Data Protection Officer: dpo@ufirm.in
+- [Cookie Policy](https://www.firmity.in/cookie-policy) — cookies and consent choices.
+- [Privacy notice: website and demo enquiries](https://www.firmity.in/notices/website-and-demo-enquiries)
+- [Privacy notice: newsletter sign-up](https://www.firmity.in/notices/newsletter-signup)
+- [Terms & Conditions](https://www.firmity.in/terms)
+
+### 7. Technical Index & Sitemap
 - **Company Profile:** [About UFIRM Technologies](https://www.firmity.in/about)
 - **Technical Articles:** [Firmity Blog](https://www.firmity.in/blog) — comparisons, buyer's guides and how-tos for CMMS, CAFM, ERP, payroll, inventory and asset software. Articles are listed in the sitemap.
 - **RSS Feed:** [Blog RSS](https://www.firmity.in/blog/rss.xml)
-- **Machine Sitemap:** [XML Sitemap](https://www.firmity.in/sitemap.xml)
+- **Machine Sitemap:** [XML Sitemap](https://www.firmity.in/sitemap.xml)`
