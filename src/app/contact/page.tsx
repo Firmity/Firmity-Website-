@@ -14,6 +14,8 @@ import { Navigation } from "@/src/components/navigation"
 import { Footer } from "@/src/components/footer"
 import { HowDidYouHearForm } from "@/src/components/how-did-you-hear-form"
 import { ConsentNotice } from "@/src/components/consent-notice"
+import DemoSlotPicker from "@/src/components/demo-slot-picker"
+import { requestTypeAllowsSlot } from "@/src/lib/demo-slots"
 import { useState, useRef, useCallback, type FC } from "react"
 import {
   Mail,
@@ -44,6 +46,8 @@ interface FormState {
   manpower: string
   message: string
   requestType: string
+  preferredDate: string // YYYY-MM-DD (IST), "" = no preference. Demo/callback only.
+  preferredSlot: string // HH:MM (IST), "" = no preference
   website: string // honeypot — must stay empty, see handleSubmit
 }
 
@@ -55,6 +59,8 @@ const INITIAL_FORM: FormState = {
   manpower: "",
   message: "",
   requestType: "demo",
+  preferredDate: "",
+  preferredSlot: "",
   website: "",
 }
 
@@ -149,15 +155,32 @@ export default function ContactPage() {
       return
     }
     if (!formData.manpower) { setError("Please select your team size."); return }
+    // Slot is only meaningful for demo/callback requests; a date without a time
+    // is an unfinished choice, so ask rather than silently dropping it.
+    const wantsSlot = requestTypeAllowsSlot(formData.requestType)
+    if (wantsSlot && formData.preferredDate && !formData.preferredSlot) {
+      setError("Please pick a time for your chosen date, or clear the date.")
+      return
+    }
     setLoading(true)
     setError("")
     try {
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...formData, marketingConsent, form: "contact-page" }),
+        body: JSON.stringify({
+          ...formData,
+          preferredDate: wantsSlot ? formData.preferredDate : "",
+          preferredSlot: wantsSlot ? formData.preferredSlot : "",
+          marketingConsent,
+          form: "contact-page",
+        }),
       })
-      if (!res.ok) throw new Error("Failed to submit form")
+      if (!res.ok) {
+        // Only 400s carry a user-safe message (validation); 5xx messages are internal.
+        const data = res.status === 400 ? await res.json().catch(() => null) : null
+        throw new Error(typeof data?.error === "string" ? data.error : "Failed to submit form")
+      }
       setSubmitted(true)
       setFormData(INITIAL_FORM)
       setMarketingConsent(false)
@@ -388,6 +411,15 @@ export default function ContactPage() {
                         })}
                       </div>
                     </Field>
+
+                    {requestTypeAllowsSlot(formData.requestType) && (
+                      <DemoSlotPicker
+                        date={formData.preferredDate}
+                        time={formData.preferredSlot}
+                        onChange={(d, t) => setFormData((prev) => ({ ...prev, preferredDate: d, preferredSlot: t }))}
+                        variant="page"
+                      />
+                    )}
 
                     <Field label="Message">
                       <textarea

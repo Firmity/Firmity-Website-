@@ -45,6 +45,16 @@ const industryItems = [
       { label: "Common Area PPM", href: "/facility-task-automation" },
     ],
   },
+  {
+    label: "Healthcare",
+    href: "/industries/healthcare",
+    accent: "#0e7490",
+    subItems: [
+      { label: "Equipment PPM", href: "/facility-task-automation" },
+      { label: "Asset & AMC Records", href: "/assets-spares-automation" },
+      { label: "Help Desk & Breakdowns", href: "/complaint-helpdesk-automation" },
+    ],
+  },
 ]
 
 // `breadcrumbOverride` (2026-09-23) — forwarded straight to Breadcrumbs; see
@@ -172,7 +182,9 @@ export function Navigation({ breadcrumbOverride }: { breadcrumbOverride?: Breadc
               onMouseEnter={openIndustries}
               onMouseLeave={scheduleClose}
             >
-              <button
+              {/* A real link to the industries hub (it used to be a button with no destination); hover/focus still opens the dropdown. */}
+              <Link
+                href="/industries"
                 className="flex items-center gap-1 text-[15px] font-medium text-[#2d3748] hover:text-[#2b6cb0] transition-colors cursor-pointer"
                 aria-expanded={industriesOpen}
                 aria-haspopup="true"
@@ -182,7 +194,7 @@ export function Navigation({ breadcrumbOverride }: { breadcrumbOverride?: Breadc
                   size={14}
                   className={`mt-0.5 transition-transform duration-200 text-[#718096] ${industriesOpen ? "rotate-180" : ""}`}
                 />
-              </button>
+              </Link>
             </div>
 
             {navItems.map((item) => {
@@ -283,6 +295,13 @@ export function Navigation({ breadcrumbOverride }: { breadcrumbOverride?: Breadc
             </button>
             {industriesMobileOpen && (
               <div className="pl-5 pb-2 space-y-1">
+                <Link
+                  href="/industries"
+                  className="block text-[14px] font-medium text-[#1a4a8a] transition-colors py-2.5"
+                  onClick={() => { setIsOpen(false); setIndustriesMobileOpen(false) }}
+                >
+                  All industries
+                </Link>
                 {industryItems.map(({ label, href }) => (
                   <Link
                     key={href}

@@ -127,7 +127,7 @@ function ContactWalkthroughSection() {
         Contact Us for a Walkthrough
       </h3>
       <p className="text-[13.5px] font-light leading-[1.8] text-[#000000] mb-6 max-w-[460px]">
-        Tell us about your requirements and we will get back to you within 24hrs.
+        Tell us about your requirements and we will get back to you within 24 hours.
       </p>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-14 lg:items-stretch">
@@ -172,7 +172,7 @@ function ContactWalkthroughSection() {
       <div className="flex items-center gap-5 mt-4 flex-wrap max-w-[460px]">
         {[
           { Icon: Lock, label: "No spam" },
-          { Icon: Zap, label: "24hr response" },
+          { Icon: Zap, label: "24-hour response" },
         ].map((chip) => {
           const ChipIcon = chip.Icon
           return (
@@ -924,11 +924,11 @@ export function ModulePageTemplate({ config }: { config: ModulePageConfig }) {
                         {item.q}
                       </span>
                     </button>
-                    {isOpen && (
-                      <div className="pb-6 pl-[34px] pr-2">
-                        <p className="text-[13.5px] leading-[1.8] text-[#000000]">{item.a}</p>
-                      </div>
-                    )}
+                    {/* Always in the DOM (hidden, not unmounted), as on the homepage and blog FAQs:
+                        crawlers and AI tools read the answer without clicking. */}
+                    <div hidden={!isOpen} className="pb-6 pl-[34px] pr-2">
+                      <p className="text-[13.5px] leading-[1.8] text-[#000000]">{item.a}</p>
+                    </div>
                   </div>
                 )
               })}

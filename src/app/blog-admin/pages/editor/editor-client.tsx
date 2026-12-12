@@ -13,7 +13,7 @@ import {
   Eye, Loader2, Plus, Save, Send, Trash2, X,
 } from "lucide-react";
 import {
-  BLOCK_ORDER, BLOCKS, defaultBlock, EMPTY_SETTINGS, MAX_BLOCKS, newBlockId, pagePath, SCHEMA_TYPES,
+  BLOCK_ORDER, BLOCKS, defaultBlock, EMPTY_SETTINGS, isReservedSlug, MAX_BLOCKS, newBlockId, pagePath, SCHEMA_TYPES,
   type BlockType, type Crumb, type PageBlock, type PageSettings,
 } from "@/src/lib/page-blocks";
 import { BlockForm, ImageField } from "@/src/components/studio/block-form";
@@ -210,6 +210,11 @@ function EditorInner({ origin }: { origin: string }) {
     }
     if (kind === "linked" && !slug) {
       setMsg({ kind: "error", text: "Add a URL slug in Settings." });
+      setTab("settings");
+      return;
+    }
+    if (kind === "linked" && isReservedSlug(slug)) {
+      setMsg({ kind: "error", text: `/${slug} is already used by the site. Choose a different URL slug.` });
       setTab("settings");
       return;
     }
@@ -446,7 +451,7 @@ function EditorInner({ origin }: { origin: string }) {
               <label className="mt-4 block">
                 <span className={LABEL}>URL slug</span>
                 <div className="flex items-center gap-1 text-[13px] text-[#718096]">
-                  <span>/p/</span>
+                  <span>/</span>
                   <input
                     className={INPUT}
                     value={slug}
@@ -459,6 +464,7 @@ function EditorInner({ origin }: { origin: string }) {
                     placeholder="my-page"
                   />
                 </div>
+                {slug && isReservedSlug(slug) && <p className="mt-1 text-[11px] font-medium text-red-600">/{slug} is already used by the site. Choose a different URL.</p>}
                 {status === "published" && <p className="mt-1 text-[11px] font-medium text-amber-600">Changing the slug of a published page breaks existing links to it.</p>}
               </label>
             ) : (

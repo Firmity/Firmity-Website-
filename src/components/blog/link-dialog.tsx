@@ -2,7 +2,7 @@
 // Link dialog for the rich-text editor (blog posts and page-builder text blocks). Replaces window.prompt:
 // type/paste any URL, or pick a page from the site (studio pages, product pages, site pages, blog posts)
 // so editors can internally link without remembering URLs. Picked pages are inserted as site paths
-// (/p/my-page), which keeps links working across domains and previews.
+// (/my-page), which keeps links working across domains and previews.
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Loader2, Search, X } from "lucide-react";
@@ -113,7 +113,7 @@ export function LinkDialog({
               ref={inputRef}
               value={url}
               onChange={(e) => setUrl(e.target.value)}
-              placeholder="https://… or /p/my-page"
+              placeholder="https://… or /my-page"
               className="w-full rounded-lg border border-[#dbe5f0] px-3 py-2 text-[13px] outline-none focus:border-[#2b6cb0] focus:ring-2 focus:ring-[#2b6cb0]/15"
             />
           </label>

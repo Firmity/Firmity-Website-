@@ -18,7 +18,7 @@ const allClients = [
   { name: "Indian Navy", logo: "/clients/indian-navy.webp", width: 189, height: 240 },
   { name: "Marriott", logo: "/clients/Marriott.webp", width: 427, height: 240 },
   { name: "Sharda Hospital", logo: "/clients/sharda-hospital.webp", width: 357, height: 118 },
-  { name: "LT", logo: "/clients/LT.webp", width: 240, height: 240 },
+  { name: "Larsen & Toubro", logo: "/clients/LT.webp", width: 240, height: 240 },
   { name: "Big Basket", logo: "/clients/BigBasket.webp", width: 480, height: 114 },
   { name: "Kailash Hospital", logo: "/clients/Kailash.webp", width: 274, height: 240 },
   { name: "Commure", logo: "/clients/Commure.webp", width: 480, height: 113 },
@@ -29,14 +29,14 @@ const allClients = [
   { name: "Signode", logo: "/clients/Signode.webp", width: 435, height: 100 },
   { name: "SelaQui", logo: "/clients/selaqui.webp", width: 70, height: 70 },
   { name: "Vicon", logo: "/clients/Vicon.webp", width: 300, height: 90 },
-  { name: "DPSG", logo: "/clients/dpsg.webp", width: 227, height: 240 },
+  { name: "Delhi Public School Ghaziabad", logo: "/clients/dpsg.webp", width: 227, height: 240 },
   { name: "SafeExpress", logo: "/clients/SafeExpress.webp", width: 480, height: 180 },
   { name: "Schaeffler", logo: "/clients/Schaeffler.webp", width: 480, height: 60 },
   { name: "Exotica", logo: "/clients/Exotica.webp", width: 153, height: 58 },
   { name: "CK Birla Hospital", logo: "/clients/Ck-Birla-Hospital.webp", width: 480, height: 64 },
-  { name: "ACE", logo: "/clients/ace.webp", width: 480, height: 183 },
+  { name: "ACE - Fulfilling ACEpirations", logo: "/clients/ace.webp", width: 480, height: 183 },
   { name: "iSprout", logo: "/clients/iSprout.webp", width: 480, height: 150 },
-  { name: "RG", logo: "/clients/RG.webp", width: 165, height: 76 },
+  { name: "RG Residency", logo: "/clients/RG.webp", width: 165, height: 76 },
 ]
 
 const LOOP_COPIES = 3

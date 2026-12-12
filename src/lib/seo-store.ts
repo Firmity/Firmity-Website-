@@ -166,7 +166,7 @@ export async function buildPageMetadata(path: string): Promise<Metadata> {
 
   const title = row.title || (base.title as string);
   const description = row.description ?? (base.description as string | undefined);
-  const url = canonical(path);
+  const url = canonical(PAGE_SEO[path]?.canonicalPath ?? path);
   const ogImages = row.og_image_url ? [{ url: row.og_image_url, width: 1200, height: 630, alt: title }] : undefined;
 
   return {

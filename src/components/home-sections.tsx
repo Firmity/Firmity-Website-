@@ -908,6 +908,9 @@ function SlideshowLeft({
                 <span className="mb-3 block font-sans text-[10px] font-semibold uppercase tracking-[0.22em] text-[#2b6cb0]">
                   Firmity CMMS · CAFM · ERP
                 </span>
+                {/* Visually hidden separator: without it the H1 reads "Firmity CMMS · CAFM · ERP The Complete…"
+                    to crawlers, screen readers and AI answers. */}
+                <span className="sr-only">: </span>
                 {/* {" "} after each <br />: line breaks add no whitespace to the text, so
                     crawlers/LLMs/screen readers read "CompleteFacility AutomationSoftware".
                     A space at the start of a line collapses visually — no layout change. */}

@@ -10,7 +10,7 @@ import { SANITIZE_OPTIONS } from "@/src/lib/blog-sanitize-config"
 import { getSupabaseAdmin } from "@/src/lib/supabase-admin"
 import { slugify } from "@/src/lib/blog"
 import {
-  FOOTER_PAGES, isFooterSlug, normalizeBlocks, normalizeSettings, pagePath,
+  FOOTER_PAGES, isFooterSlug, isReservedSlug, normalizeBlocks, normalizeSettings, pagePath, SLUG_RE,
   type PageBlock, type PageSettings,
 } from "@/src/lib/page-blocks"
 
@@ -127,7 +127,9 @@ export async function listPublishedLinked(): Promise<SitePageSummary[]> {
       console.error("[PAGES_DB_ERR] listPublishedLinked", error.message)
       return []
     }
-    return (data ?? []).map((r) => toSummary(r as never))
+    // A legacy row whose slug now collides with a real route is unreachable (the route wins), so keep it
+    // out of the sitemap / llms.txt / static params rather than advertise a URL that shows another page.
+    return (data ?? []).map((r) => toSummary(r as never)).filter((p) => !isReservedSlug(p.slug))
   } catch (err) {
     console.error("[PAGES_DB_ERR] listPublishedLinked threw", (err as Error).message)
     return []
@@ -204,7 +206,9 @@ export async function upsertPage(input: SitePageInput): Promise<SitePage> {
     if (!isFooterSlug(slug)) throw new PageInputError("footer pages can only use the nine fixed footer URLs")
   } else {
     slug = slugify(input.slug || title)
-    if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) throw new PageInputError("invalid slug")
+    if (!SLUG_RE.test(slug)) throw new PageInputError("invalid slug")
+    // Linked pages live at /<slug>: refuse any URL a real route already owns (see RESERVED_SLUGS).
+    if (isReservedSlug(slug)) throw new PageInputError(`/${slug} is already used by the site. Choose a different URL.`)
   }
 
   const blocks = normalizeBlocks(input.blocks, sanitizeRich)

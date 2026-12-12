@@ -203,8 +203,9 @@ export function AppQrWidget() {
               // No aria-label (2026-11-03): its text ("Scan the QR code to get the
               // Firmity app") didn't contain the visible text ("Scan to get the app"),
               // failing WCAG 2.5.3 Label in Name — voice-control users saying what
-              // they see couldn't activate it. With the image's alt="" the visible
-              // span is now the accessible name.
+              // they see couldn't activate it. The image alt (2026-12-11, SEO audit: empty
+              // alt on a linked image) comes AFTER the visible text in the link's name, so
+              // the name still starts with "Scan to get the app" and Label in Name holds.
               tabIndex={expanded ? 0 : -1}
               // No opacity classes here — the wrapper above now owns the
               // opacity-60-at-rest/opacity-100-on-hover-or-focus treatment
@@ -221,7 +222,7 @@ export function AppQrWidget() {
               <span className="text-[10px] font-normal text-black/60 text-center leading-[1.25] whitespace-nowrap">
                 Scan to get the app
               </span>
-              <img src="/images/app-qr-code.png" alt="" width={112} height={112} className="h-28 w-28 flex-shrink-0 rounded-xl" />
+              <img src="/images/app-qr-code.png" alt="QR code to get the Firmity app" width={112} height={112} className="h-28 w-28 flex-shrink-0 rounded-xl" />
             </a>
           </div>
         </div>

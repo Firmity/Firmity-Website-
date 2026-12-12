@@ -40,6 +40,8 @@ const STATIC_PAGES: SearchResult[] = [
   { title: "Contact Us", url: "/contact", description: "Schedule a demo, request a callback, or ask a question — our team replies within 24 hours." },
   { title: "Facility Management for Manufacturing Plants", url: "/industries/manufacturing", description: "Facility management for manufacturing plants — breakdown management, PPM scheduling, and compliance records." },
   { title: "Facility Management for Schools & Campuses", url: "/industries/educational", description: "Facility management for schools and campuses — help desk, hostel records, visitor management, and staff attendance." },
+  { title: "Hospital Maintenance & Facility Management Software", url: "/industries/healthcare", description: "Preventive maintenance, equipment records, help desk, visitors and staff attendance for hospitals and healthcare campuses." },
+  { title: "Security & Compliance", url: "/security", description: "DPDP certified and ISO 27001 certified: encryption, hosting in India, backups, access control and how to reach the Data Protection Officer." },
   { title: "Facility Management for Residential Societies", url: "/industries/residential", description: "Facility management for residential societies — gate and visitor logs, complaints, and common-area maintenance." },
   { title: "Facility Task Automation", url: "/facility-task-automation", description: "Schedule and auto-trigger PPM cycles. Extend asset lifespan through intelligent, timely interventions." },
   { title: "Asset Management", url: "/assets-spares-automation", description: "Live asset registry with lifecycle alerts, AMC tracking, and warranty expiry notifications." },

@@ -8,7 +8,6 @@
 // is dropped by normalizeBlocks(), and rich text is passed through the caller's sanitizer, so a
 // crafted request cannot smuggle markup, scripts or odd URLs into a published page.
 
-export const LINKED_PAGE_PREFIX = "/p"
 export const MAX_BLOCKS = 60
 
 /** The nine footer pages, in footer order (Company column, after "Case Studies"). The slug is the live URL. */
@@ -30,9 +29,50 @@ export function isFooterSlug(slug: string): slug is FooterSlug {
   return FOOTER_PAGES.some((p) => p.slug === slug)
 }
 
-/** Public path of a studio page: footer pages live at their own slug, linked pages under /p/. */
-export function pagePath(kind: "linked" | "footer", slug: string): string {
-  return kind === "footer" ? `/${slug}` : `${LINKED_PAGE_PREFIX}/${slug}`
+/**
+ * URLs a "linked" page may NOT use. Linked pages are served at the site root (/<slug>), so a slug that
+ * equals an existing route would either be shadowed by it (Next resolves static routes first) or, worse,
+ * look like a duplicate of it. Sources: every top-level folder under src/app, the legacy redirect sources
+ * in next.config.mjs, and words we want to keep free for future pages.
+ * KEEP IN SYNC: run `node scripts/check-reserved-slugs.mjs` after adding a top-level route.
+ */
+export const RESERVED_SLUGS: readonly string[] = [
+  // top-level routes (src/app/*)
+  "about", "admin", "api", "asset-management-software", "assets-spares-automation", "awards", "blog", "blog-admin",
+  "cafm-software", "cmms-software", "complaint-helpdesk-automation", "complaint-management-software", "contact",
+  "cookie-policy", "data-rights", "diwali-reception", "employee-management-automation", "employee-management-software",
+  "erp-software", "event-booking", "facility-expense-automation-erp", "facility-survey", "facility-task-automation",
+  "features", "get-app", "home", "industries", "inventory-management-software", "inventory-vendor-automation-erp",
+  "login", "modern-slavery-statement", "my-surveys", "notices", "p", "payroll-automation-erp",
+  "payroll-management-software", "preventive-maintenance", "pricing", "privacy", "privacy-policy", "profile", "r",
+  "resources", "search", "security", "settings", "staff-login", "survey", "surveys", "terms", "unsubscribe",
+  "visitor-management-automation", "visitor-management-software",
+  // route handlers / metadata files
+  "llms", "opengraph-image", "robots", "sitemap",
+  // legacy URLs that next.config.mjs redirects (a page here would never be reached)
+  "asset-management", "complaint-management", "facility-expense-management", "inventory-management",
+  "payroll-management", "staff-attendance", "visitor-management",
+  // kept free for future site sections
+  "careers", "case-studies", "demo", "faq", "favicon", "manifest", "public", "signup", "static", "support",
+] as const
+
+const RESERVED_SET: ReadonlySet<string> = new Set(RESERVED_SLUGS)
+
+/** True when `slug` collides with a real route and so cannot be used by a linked page. */
+export function isReservedSlug(slug: string): boolean {
+  return RESERVED_SET.has(slug.trim().toLowerCase())
+}
+
+/** Shape every studio page slug must have. Mirrors the site_pages_slug_format DB constraint. */
+export const SLUG_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/
+
+/**
+ * Public path of a studio page. Both kinds live at the site root (/<slug>): a /p/ prefix added nothing for
+ * visitors or search engines. (Old /p/<slug> URLs 301 to the new ones, see next.config.mjs.) `_kind` is kept so
+ * call sites stay unchanged if the kinds ever diverge again.
+ */
+export function pagePath(_kind: "linked" | "footer", slug: string): string {
+  return `/${slug}`
 }
 
 // ── Block model ─────────────────────────────────────────────────────────────────────────────────
@@ -83,7 +123,7 @@ const opt = (...pairs: [string, string][]) => pairs.map(([v, l]) => ({ v, l }))
 
 const CTA_FIELDS = (prefix: string, label: string): FieldDef[] => [
   { k: `${prefix}_label`, label: `${label} text`, t: "text", max: 60 },
-  { k: `${prefix}_href`, label: `${label} link`, t: "url", help: "Page path (/p/my-page), #section, or full https:// URL" },
+  { k: `${prefix}_href`, label: `${label} link`, t: "url", help: "Page path (/my-page), #section, or full https:// URL" },
 ]
 
 export const BLOCKS: Record<BlockType, BlockDef> = {

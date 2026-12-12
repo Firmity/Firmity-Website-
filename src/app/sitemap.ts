@@ -27,18 +27,20 @@ import { VIDEO_TUTORIALS, latestVideoDate, videoEmbedUrl, videoThumbnail } from 
 // were listed; the sitemap also now revalidates (it was frozen at build time).
 export const revalidate = 86400
 
+// Overlap fix (2026-12-11): the six "-automation" module pages that share a search intent with a "-software"
+// page (e.g. /visitor-management-automation vs /visitor-management-software) declare that page as their
+// canonical in PAGE_SEO, so they are NOT listed here: a sitemap should only list canonical URLs.
+//
+// <lastmod> for the static pages. Bump this date when core page content materially changes: it must reflect
+// real edits, because Google stops trusting lastmod once it is wrong.
+const STATIC_LASTMOD = new Date("2026-12-11")
+
 const STATIC_ROUTES = [
   "",
   "/about",
   "/features",
   "/facility-task-automation",
-  "/complaint-helpdesk-automation",
-  "/assets-spares-automation",
-  "/inventory-vendor-automation-erp",
-  "/employee-management-automation",
-  "/visitor-management-automation",
   "/cafm-software",
-  "/payroll-automation-erp",
   "/facility-expense-automation-erp",
   // 8 pillar pages added 2026-09-30, from the SEO tracker spreadsheet.
   "/cmms-software",
@@ -59,7 +61,10 @@ const STATIC_ROUTES = [
   "/event-booking",
   "/industries/manufacturing",
   "/industries/educational",
+  "/industries",
+  "/industries/healthcare",
   "/industries/residential",
+  "/security",
   "/privacy",
   "/terms",
   "/cookie-policy",
@@ -73,6 +78,7 @@ const STATIC_ROUTES = [
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticEntries: MetadataRoute.Sitemap = STATIC_ROUTES.map((route) => ({
     url: canonical(route),
+    lastModified: STATIC_LASTMOD,
   }))
 
   // Video tutorials page, with one <video:video> entry per tutorial so Google can
@@ -112,7 +118,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     console.error("[SITEMAP_ERR] listPublished failed, omitting blog posts", err)
   }
 
-  // Marketing Studio "linked" pages (/p/<slug>): not in any nav or listing, so the sitemap is how crawlers
+  // Marketing Studio "linked" pages (/<slug>): not in any nav or listing, so the sitemap is how crawlers
   // discover them. Pages the editor marked noindex are left out. listPublishedLinked() fails open to [].
   let studioEntries: MetadataRoute.Sitemap = []
   try {
