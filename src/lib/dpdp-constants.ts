@@ -16,6 +16,7 @@ export const LEAD_FORMS = [
   "brochure",
   "newsletter-footer",
   "newsletter-home",
+  "xmas-trial", // promo bar → free-trial registration modal (xmas-trial-modal.tsx)
 ] as const
 export type LeadForm = (typeof LEAD_FORMS)[number]
 
@@ -51,6 +52,15 @@ export function isRightsRequestType(v: unknown): v is RightsRequestType {
 
 export function isRightsIdentifierType(v: unknown): v is RightsIdentifierType {
   return typeof v === "string" && (RIGHTS_IDENTIFIER_TYPES as readonly string[]).includes(v)
+}
+
+/** Loose phone check: optional +, then digits/spaces/dashes/brackets holding 7–15 digits. */
+export function isPlausiblePhone(v: unknown): boolean {
+  if (typeof v !== "string") return false
+  const s = v.trim()
+  if (!/^\+?[0-9\s\-()]{7,22}$/.test(s)) return false
+  const digits = s.replace(/\D/g, "").length
+  return digits >= 7 && digits <= 15
 }
 
 /** Lower-cased, trimmed email, or null when it is not a plausible address. */

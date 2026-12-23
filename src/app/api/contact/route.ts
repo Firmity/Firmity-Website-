@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server"
 import nodemailer from "nodemailer"
 import { isTrustedOrigin, FORBIDDEN_BODY } from "@/src/lib/request-guard"
-import { EMAIL_RE, isLeadForm } from "@/src/lib/dpdp-constants"
+import { EMAIL_RE, isLeadForm, isPlausiblePhone } from "@/src/lib/dpdp-constants"
 import { logLeadConsent } from "@/src/lib/dpdp-log"
 import { ACK_FROM_EMAIL, buildContactAck } from "@/src/lib/contact-ack-email"
 import { clientIp, makeRateLimiter } from "@/src/lib/public-route"
@@ -84,6 +84,14 @@ export async function POST(req: Request) {
     // existing caller still always sends a non-empty value, so this is
     // purely additive, not a loosening of validation for them.
     const safeCompanyName = typeof companyName === "string" && companyName.trim() ? companyName.trim() : "(not provided)"
+    const safePhone = typeof phone === "string" ? phone.trim() : ""
+
+    // Christmas free-trial registration (promo bar modal, xmas-trial-modal.tsx):
+    // name + email + phone only, and the phone is required there.
+    const isTrialOffer = form === "xmas-trial"
+    if (isTrialOffer && !isPlausiblePhone(safePhone)) {
+      return NextResponse.json({ success: false, error: "Please enter a valid phone number." }, { status: 400 })
+    }
 
     // Optional preferred demo slot (src/lib/demo-slots.ts). Validated here, not
     // trusted from the client: must be both fields or neither, a real IST slot
@@ -153,13 +161,13 @@ New contact request received:
 
 Name: ${fullName}
 Email: ${email}
-Phone: ${phone}
+Phone: ${safePhone || "(not provided)"}
 Company: ${safeCompanyName}
-Team Size: ${manpower}
-Request Type: ${requestType}
+Team Size: ${typeof manpower === "string" && manpower ? manpower : "(not provided)"}
+Request Type: ${requestType}${isTrialOffer ? "\nOffer: Christmas 90-day free trial, Firmity Visitor & Complaints Management" : ""}
 Preferred slot: ${slot ? `${slot.label} (proposed by the visitor, confirm with them)` : "Not specified"}${calLink ? `\nAdd to Google Calendar: ${calLink}` : ""}
 Marketing consent: ${marketingOptIn ? "YES (ticked the optional box)" : "No"}
-Message: ${message}
+Message: ${typeof message === "string" && message.trim() ? message : "(none)"}
       `,
     })
 
