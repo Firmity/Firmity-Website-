@@ -325,7 +325,8 @@ export default function ContactPage() {
                     </h2>
                   </div>
 
-                  <form onSubmit={handleSubmit} className="space-y-5">
+                  {/* id: target of the promo bar link (PROMO_BAR.href in site-chrome.ts) */}
+                  <form id="contact-form" onSubmit={handleSubmit} className="space-y-5">
                     {/* Honeypot — hidden off-screen from real users (aria-hidden,
                         tabIndex -1, autocomplete off); a bot filling every
                         input blindly fills this too. Same pattern as

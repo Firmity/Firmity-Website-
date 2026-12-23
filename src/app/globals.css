@@ -315,7 +315,7 @@
 
   html {
     scroll-behavior: smooth;
-    scroll-padding-top: 64px; /* height of sticky navbar */
+    scroll-padding-top: 112px; /* sticky header = 64px nav + 48px promo bar (HEADER_HEIGHT in src/lib/site-chrome.ts). Back to 64px when PROMO_BAR.enabled is false. */
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }

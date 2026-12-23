@@ -8,11 +8,13 @@ import Image from "next/image"
 import { Breadcrumbs, type BreadcrumbCrumb } from "@/src/components/breadcrumbs"
 import { useHashScroll, scrollToHash } from "@/src/hooks/use-hash-scroll"
 import { useHideOnScroll } from "@/src/hooks/use-hide-on-scroll"
+import { PromoBanner } from "@/src/components/promo-banner"
+import { HEADER_HEIGHT, NAV_HEIGHT } from "@/src/lib/site-chrome"
 
-// Keep in sync with the `h-16`/`top-16` values below AND globals.css's
-// `scroll-padding-top: 64px` AND home-sections.tsx's ExploreSection
-// `scroll-mt-16` — all four must agree on the navbar's real height.
-const NAV_HEIGHT = 64
+// NAV_HEIGHT (the nav row, h-16 below) and HEADER_HEIGHT (nav row + promo bar)
+// live in src/lib/site-chrome.ts. The whole <header> hides/shows as one unit, so
+// every offset that must clear it uses HEADER_HEIGHT; the Industries dropdown
+// uses NAV_HEIGHT so it drops from the nav row, over the promo bar.
 
 const industryItems = [
   {
@@ -77,7 +79,7 @@ export function Navigation({ breadcrumbOverride }: { breadcrumbOverride?: Breadc
 
   // Hidden while the mobile menu is open would strand that menu's overlay
   // below a gap — see use-hide-on-scroll.ts.
-  const navHidden = useHideOnScroll(NAV_HEIGHT, isOpen)
+  const navHidden = useHideOnScroll(HEADER_HEIGHT, isOpen)
 
   // Submits to /search?q=... — src/app/search/page.tsx (2026-09-04), backed
   // by GET /api/search (src/app/api/search/route.ts), which searches marketing
@@ -144,7 +146,7 @@ export function Navigation({ breadcrumbOverride }: { breadcrumbOverride?: Breadc
         existing elements, so DOM depth is unchanged. */}
     <header
       className="sticky z-50 bg-white border-b border-[#e8edf4] shadow-[0_1px_4px_rgba(17,29,53,0.06)] relative transition-[top] duration-200 ease-in-out"
-      style={{ top: navHidden ? `-${NAV_HEIGHT}px` : "0px" }}
+      style={{ top: navHidden ? `-${HEADER_HEIGHT}px` : "0px" }}
     >
       {/* Padding scale matches the footer's container (px-6 sm:px-10 lg:px-16) —
           not HERO_PX (px-6 sm:px-10 lg:px-14) — so the logo's left edge and the
@@ -268,7 +270,7 @@ export function Navigation({ breadcrumbOverride }: { breadcrumbOverride?: Breadc
 
       {/* Mobile menu — full-screen overlay, sits outside the max-w container */}
       {isOpen && (
-        <nav aria-label="Mobile" className="md:hidden fixed inset-x-0 top-16 bottom-0 bg-white z-[60] overflow-y-auto px-6 py-5 space-y-1 border-t border-[#e8edf4]">
+        <nav aria-label="Mobile" className="md:hidden fixed inset-x-0 bottom-0 bg-white z-[60] overflow-y-auto px-6 py-5 space-y-1 border-t border-[#e8edf4]" style={{ top: HEADER_HEIGHT }}>
           {/* Search */}
           <form onSubmit={submitSearch} className="flex items-center gap-2 pb-4 mb-3 border-b border-[#e8edf4]">
             <Search size={16} className="text-[#a0aec0] flex-shrink-0" />
@@ -358,7 +360,8 @@ export function Navigation({ breadcrumbOverride }: { breadcrumbOverride?: Breadc
           onMouseEnter/Leave mirrors the trigger so moving cursor into the
           panel clears the close timer — no disappearing on hover. */}
       <div
-        className={`hidden md:block absolute left-0 right-0 top-full z-40 transition-all duration-200 origin-top
+        style={{ top: NAV_HEIGHT }}
+        className={`hidden md:block absolute left-0 right-0 z-40 transition-all duration-200 origin-top
           ${industriesOpen
             ? "opacity-100 translate-y-0 pointer-events-auto"
             : "opacity-0 -translate-y-1 pointer-events-none"
@@ -421,6 +424,10 @@ export function Navigation({ breadcrumbOverride }: { breadcrumbOverride?: Breadc
           </div>
         </div>
       </div>
+
+      {/* Promo bar: part of the sticky header, directly under the nav row, so it
+          sticks to the navbar and hides/shows with it. See promo-banner.tsx. */}
+      <PromoBanner />
     </header>
     {/* Sticky itself now (2026-09-04, was non-sticky — reversed per request
         "breadcrumbs bar should also be sticky like the navbar"), stacked
