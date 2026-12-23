@@ -343,7 +343,6 @@ export function Footer() {
             <h4 className={colHeading}>Portals</h4>
             <Link href="/login" className={colLink}>Customer Login</Link>
             <Link href="/staff-login" className={colLink}>Survey Login</Link>
-            <Link href="/blog-admin/login" className={colLink}>Marketing Studio</Link>
           </div>
 
           {/* Contact Us — wider info block, matches Planon's own rightmost column */}
@@ -362,7 +361,7 @@ export function Footer() {
               <span className="text-[13px] text-[#1a4a8a] font-light">
                 Noida, Sector 63 |{" "}
                 <a href="https://ufirm.in/" target="_blank" rel="noopener" className="hover:underline">
-                  UFIRM Technologies (P) Ltd, India
+                  UFIRM Technologies (P) Limited, India
                 </a>
               </span>
             </div>
@@ -463,7 +462,7 @@ export function Footer() {
             an HTML page — same convention most sites use for this link. */}
         <div className="border-t border-[#dbe5f0] pt-5 flex flex-col sm:flex-row items-center justify-between gap-4">
           <p className="text-[11px] text-[#4a5568] font-light text-center sm:text-left">
-            Firmity is a registered software of UFIRM Technologies (P) Limited © {new Date().getFullYear()} | Proudly Made in India
+            Firmity is a product of UFIRM Technologies (P) Limited © {new Date().getFullYear()} | Proudly Made in India
           </p>
           <div className="flex flex-wrap items-center justify-center sm:justify-end gap-x-6 gap-y-2 flex-shrink-0">
             <Link href="/privacy" className="text-[12px] text-[#114dac] hover:underline font-light">Privacy Policy</Link>

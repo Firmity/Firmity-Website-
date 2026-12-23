@@ -1,4 +1,4 @@
-// Public renderer for studio-managed pages (footer pages and /p/<slug> pages).
+// Public renderer for studio-managed pages (footer pages and linked /<slug> pages).
 // Server component. Every block is rendered from data that went through
 // normalizeBlocks() on save AND on read (site-pages.ts::hydrate), so nothing here has to
 // defend against malformed shapes beyond "a field may be empty".

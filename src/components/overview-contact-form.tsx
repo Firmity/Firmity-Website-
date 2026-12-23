@@ -31,6 +31,8 @@ import { Send, Loader2, CheckCircle, AlertCircle, MonitorPlay, Rocket, HelpCircl
 import type { FC } from "react"
 import { HowDidYouHearForm } from "@/src/components/how-did-you-hear-form"
 import { ConsentNotice } from "@/src/components/consent-notice"
+import DemoSlotPicker from "@/src/components/demo-slot-picker"
+import { requestTypeAllowsSlot } from "@/src/lib/demo-slots"
 
 const MIN_SUBMIT_MS = 1500
 const TEAM_SIZES = ["1-10", "11-50", "51-100", "100+"] as const
@@ -52,6 +54,8 @@ interface FormState {
   manpower: string
   message: string
   requestType: string
+  preferredDate: string // YYYY-MM-DD (IST), "" = no preference. Demo/callback only.
+  preferredSlot: string // HH:MM (IST), "" = no preference
   website: string // honeypot — must stay empty, see handleSubmit
 }
 
@@ -63,6 +67,8 @@ const INITIAL_FORM: FormState = {
   manpower: "",
   message: "",
   requestType: "demo",
+  preferredDate: "",
+  preferredSlot: "",
   website: "",
 }
 
@@ -98,15 +104,30 @@ export function OverviewContactForm() {
       setError("Please select your team size.")
       return
     }
+    const wantsSlot = requestTypeAllowsSlot(formData.requestType)
+    if (wantsSlot && formData.preferredDate && !formData.preferredSlot) {
+      setError("Please pick a time for your chosen date, or clear the date.")
+      return
+    }
     setLoading(true)
     setError("")
     try {
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...formData, marketingConsent, form: "home-form" }),
+        body: JSON.stringify({
+          ...formData,
+          preferredDate: wantsSlot ? formData.preferredDate : "",
+          preferredSlot: wantsSlot ? formData.preferredSlot : "",
+          marketingConsent,
+          form: "home-form",
+        }),
       })
-      if (!res.ok) throw new Error("Failed to submit form")
+      if (!res.ok) {
+        // Only 400s carry a user-safe message (validation); 5xx messages are internal.
+        const data = res.status === 400 ? await res.json().catch(() => null) : null
+        throw new Error(typeof data?.error === "string" ? data.error : "Failed to submit form")
+      }
       setSuccess(true)
       setFormData(INITIAL_FORM)
       setMarketingConsent(false)
@@ -268,6 +289,15 @@ export function OverviewContactForm() {
           })}
         </div>
       </div>
+
+      {requestTypeAllowsSlot(formData.requestType) && (
+        <DemoSlotPicker
+          date={formData.preferredDate}
+          time={formData.preferredSlot}
+          onChange={(d, t) => setFormData((prev) => ({ ...prev, preferredDate: d, preferredSlot: t }))}
+          variant="compact"
+        />
+      )}
 
       <div>
         <label htmlFor="overview-message" className={labelClass}>Message</label>

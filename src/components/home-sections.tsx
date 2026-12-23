@@ -25,6 +25,7 @@ import { useEffect, useRef, useState, type CSSProperties, type FC, type FormEven
 import { Reveal } from "@/src/components/reveal"
 import { NewsletterNotice } from "@/src/components/consent-notice"
 import { ModuleVignette } from "@/src/components/module-vignette"
+import { SeasonalSnow } from "@/src/components/seasonal-snow"
 import {
   ArrowRight,
   ChevronLeft,
@@ -908,6 +909,9 @@ function SlideshowLeft({
                 <span className="mb-3 block font-sans text-[10px] font-semibold uppercase tracking-[0.22em] text-[#2b6cb0]">
                   Firmity CMMS · CAFM · ERP
                 </span>
+                {/* Visually hidden separator: without it the H1 reads "Firmity CMMS · CAFM · ERP The Complete…"
+                    to crawlers, screen readers and AI answers. */}
+                <span className="sr-only">: </span>
                 {/* {" "} after each <br />: line breaks add no whitespace to the text, so
                     crawlers/LLMs/screen readers read "CompleteFacility AutomationSoftware".
                     A space at the start of a line collapses visually — no layout change. */}
@@ -1167,6 +1171,10 @@ export function HeroSection() {
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
+      {/* Seasonal snowfall (Dec 1 – Jan 6 only, off for reduced-motion). z-[15]:
+          above the slides (z-10 max), below the prev/next arrows (z-20).
+          Absolutely positioned, so it takes no grid cell. See seasonal-snow.tsx. */}
+      <SeasonalSnow />
       {/* Prev/next arrows — desktop/tablet only (lg+). On mobile, the same
           goToPrev/goToNext render INLINE inside SlideshowLeft instead,
           flanking the text block directly (2026-09-18 per report — the

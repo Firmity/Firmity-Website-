@@ -37,6 +37,9 @@ export interface PageSeo {
   keywords?: string[];
   /** Utility pages (e.g. /unsubscribe) that should not be indexed. Studio overrides still win. */
   noindex?: boolean;
+  /** Overlapping pages: path of the page that should rank for this topic. Emitted as <link rel="canonical">
+   * (and og:url / JSON-LD url) so the two URLs stop competing for the same searches. The page itself stays reachable. */
+  canonicalPath?: string;
 }
 
 // The company's cross-cutting keyword themes (facility management + CMMS,
@@ -122,40 +125,52 @@ export const PAGE_SEO: Record<string, PageSeo> = {
     keywords: [...BASE_KEYWORDS, "facility task automation", "preventive maintenance software", "PPM software", "work order management"],
   },
   "/complaint-helpdesk-automation": {
-    title: "Complaint Management Software",
+    title: "Complaint & Helpdesk Automation Module",
     description:
       "Log, route and resolve facility complaints with SLA tracking. Firmity's complaint management keeps residents, tenants and staff informed and issues accountable.",
     keywords: [...BASE_KEYWORDS, "complaint management software", "helpdesk facility", "SLA tracking"],
+    // Same search intent as /complaint-management-software: that page ranks, this one stays as the module walkthrough.
+    canonicalPath: "/complaint-management-software",
   },
   "/assets-spares-automation": {
-    title: "Asset Management Software",
+    title: "Asset & Spares Automation Module",
     description:
       "Track every facility asset — location, condition, service history and depreciation — in one register. Firmity asset management gives full lifecycle visibility.",
     keywords: [...BASE_KEYWORDS, "asset management software", "asset tracking", "equipment register"],
+    // Same search intent as /asset-management-software: that page ranks, this one stays as the module walkthrough.
+    canonicalPath: "/asset-management-software",
   },
   "/inventory-vendor-automation-erp": {
     title: "Inventory & Vendor Management ERP Software",
     description:
       "Control facility spares and consumables with Firmity's inventory & vendor ERP: stock levels, reorder alerts, purchase workflows and usage tracking.",
     keywords: [...BASE_KEYWORDS, "inventory management software", "facility spares", "stock control", "inventory ERP", "vendor management ERP"],
+    // Same search intent as /inventory-management-software: that page ranks, this one stays as the module walkthrough.
+    canonicalPath: "/inventory-management-software",
   },
   "/employee-management-automation": {
     title: "Staff Attendance & Workforce Management",
     description:
       "Manage facility staff attendance, shifts and deployment with Firmity — real-time headcount, roster control and workforce accountability across sites.",
     keywords: [...BASE_KEYWORDS, "staff attendance software", "workforce management", "shift roster"],
+    // Same search intent as /employee-management-software: that page ranks, this one stays as the module walkthrough.
+    canonicalPath: "/employee-management-software",
   },
   "/visitor-management-automation": {
-    title: "Visitor Management System",
+    title: "Visitor Management System Module",
     description:
       "Digitise gate entry with Firmity's visitor management — pre-approvals, passes and audit logs for secure, seamless visitor access at your facility.",
     keywords: [...BASE_KEYWORDS, "visitor management system", "gate management", "visitor pass"],
+    // Same search intent as /visitor-management-software: that page ranks, this one stays as the module walkthrough.
+    canonicalPath: "/visitor-management-software",
   },
   "/payroll-automation-erp": {
     title: "Payroll Automation ERP",
     description:
       "Run multi-tier payroll in one click with Firmity's payroll ERP: automated PF, ESI, PT and TDS deductions, maker-checker approval and bank file generation.",
     keywords: [...BASE_KEYWORDS, "payroll software", "payroll ERP", "statutory compliance payroll", "PF ESI TDS software"],
+    // Same search intent as /payroll-management-software: that page ranks, this one stays as the module walkthrough.
+    canonicalPath: "/payroll-management-software",
   },
   "/facility-expense-automation-erp": {
     title: "Facility Expense Automation ERP",
@@ -389,7 +404,7 @@ export const SEO_ROUTES: { path: string; label: string }[] = [
  */
 export function buildMetadata(path: string): Metadata {
   const seo = PAGE_SEO[path] ?? PAGE_SEO["/"];
-  const url = canonical(path);
+  const url = canonical(seo.canonicalPath ?? path);
   return {
     title: seo.title,
     description: seo.description,
@@ -485,7 +500,7 @@ export function serviceJsonLd(name: string, description: string, path: string) {
     "@type": "Service",
     name,
     description,
-    url: canonical(path),
+    url: canonical(PAGE_SEO[path]?.canonicalPath ?? path),
     provider: { "@type": "Organization", name: SITE.name, url: SITE.url },
     areaServed: { "@type": "Country", name: "India" },
   };

@@ -354,6 +354,8 @@ export async function PageJsonLd({ path }: { path: string }) {
   // 2. Build maximalist graph fallback tree
   const type = DEFAULT_PAGE_TYPES[path] || "WebPage";
   const seo = PAGE_SEO[path];
+  // Overlapping pages declare the page that should rank; the WebPage node must agree with <link rel="canonical">.
+  const canonPath = seo?.canonicalPath ?? path;
   const breadcrumbs = buildBreadcrumbs(path);
 
   const graphNodes: Record<string, unknown>[] = [
@@ -371,8 +373,8 @@ export async function PageJsonLd({ path }: { path: string }) {
     },
     {
       "@type": type,
-      "@id": `${canonical(path)}/#webpage`,
-      url: canonical(path),
+      "@id": `${canonical(canonPath)}/#webpage`,
+      url: canonical(canonPath),
       name: seo?.title || SITE.name,
       description: seo?.description || PAGE_SEO["/"]?.description,
       isPartOf: { "@id": `${SITE.url}/#website` },

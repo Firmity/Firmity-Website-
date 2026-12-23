@@ -7,12 +7,12 @@ import { Home, ChevronRight } from "lucide-react"
 import { JsonLd } from "@/src/components/json-ld"
 import { breadcrumbJsonLd } from "@/src/lib/seo"
 import { useHideOnScroll } from "@/src/hooks/use-hide-on-scroll"
+import { HEADER_HEIGHT } from "@/src/lib/site-chrome"
 
-// Keep in sync with navigation.tsx's NAV_HEIGHT (64) — this bar sticks
-// directly below the navbar, so its resting `top` must equal that height,
-// and both bars must share the same reveal threshold so they hide/show in
-// lockstep on scroll (see use-hide-on-scroll.ts).
-const NAV_HEIGHT = 64
+// This bar sticks directly below the site header (nav row + promo bar), so its
+// resting `top` is HEADER_HEIGHT from src/lib/site-chrome.ts, and it uses the
+// same reveal threshold as the header so both hide/show in lockstep on scroll
+// (see use-hide-on-scroll.ts).
 
 // Auto-generated from the URL path (planonsoftware.com/.../glossary/cafm
 // reference — "Home > Glossary > CAFM..."), so every current and future page
@@ -22,8 +22,8 @@ const NAV_HEIGHT = 64
 // Sticky (2026-09-04, was intentionally non-sticky before — reversed per
 // request: "breadcrumbs bar should also be sticky like the navbar"). Sits
 // in a separate `sticky` block directly below <Navigation/>'s sticky <nav>
-// (not inside it), resting `top: NAV_HEIGHT`px to match that nav's row
-// height exactly — if navigation.tsx's NAV_HEIGHT ever changes, this must
+// (not inside it), resting `top: HEADER_HEIGHT`px to match the header's
+// height exactly — if site-chrome.ts's HEADER_HEIGHT ever changes, this must
 // change with it or the two bars will overlap/gap when stacked. z-30 (below
 // both the navbar's own z-50 AND its Industries dropdown panel at z-40 —
 // deliberately lower, not equal: this element comes later in the DOM than
@@ -62,9 +62,9 @@ export function Breadcrumbs({ override }: { override?: BreadcrumbCrumb[] } = {})
 
   const barRef = useRef<HTMLDivElement>(null)
   const [ownHeight, setOwnHeight] = useState(0)
-  // Same threshold as the navbar (NAV_HEIGHT) so the two bars hide/show
+  // Same threshold as the header (HEADER_HEIGHT) so the two bars hide/show
   // together in lockstep — see use-hide-on-scroll.ts's file comment.
-  const hidden = useHideOnScroll(NAV_HEIGHT)
+  const hidden = useHideOnScroll(HEADER_HEIGHT)
 
   useEffect(() => {
     if (barRef.current) setOwnHeight(barRef.current.getBoundingClientRect().height)
@@ -102,7 +102,7 @@ export function Breadcrumbs({ override }: { override?: BreadcrumbCrumb[] } = {})
   return (
     <>
       <JsonLd data={breadcrumbJsonLd(jsonLdItems)} />
-      {/* sticky, resting top = NAV_HEIGHT (64px) z-30 — see file header
+      {/* sticky, resting top = HEADER_HEIGHT (nav + promo bar) z-30 — see file header
           comment for the offset/z-index rationale. py-4 → py-3, text-[13.5px]
           → text-[12.5px], icon sizes back a notch (14→13 / 13→12) — REVERTED
           2026-09-05 (was bumped up 2026-09-04 to match the navbar's h-24;
@@ -113,7 +113,7 @@ export function Breadcrumbs({ override }: { override?: BreadcrumbCrumb[] } = {})
       <div
         ref={barRef}
         className="sticky z-30 bg-[#f8fafc] border-b border-[#e8edf4] transition-[top] duration-200 ease-in-out"
-        style={{ top: hidden ? `-${ownHeight || 40}px` : `${NAV_HEIGHT}px` }}
+        style={{ top: hidden ? `-${ownHeight || 40}px` : `${HEADER_HEIGHT}px` }}
       >
         <div className="max-w-7xl mx-auto px-6 sm:px-10 lg:px-16 py-3">
           <nav aria-label="Breadcrumb" className="flex items-center flex-wrap gap-1.5 text-[12.5px]">

@@ -52,6 +52,9 @@ const nextConfig = {
   async redirects() {
     return [
       { source: "/survey", destination: "/surveys", permanent: false },
+      // Studio "linked" pages moved from /p/<slug> to /<slug> (2026-12-12). Permanent so search engines
+      // transfer the old URLs and any links already pasted into blog posts keep working.
+      { source: "/p/:slug", destination: "/:slug", permanent: true },
       // /preventive-maintenance renamed to /facility-task-automation
       // (2026-09-12) — permanent 301 so bookmarks/inbound links/search
       // rankings carry over to the new URL. A redirect() safety net also

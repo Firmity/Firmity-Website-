@@ -39,8 +39,13 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
-Claude*
-Claude outputs*
+
+# AI assistant workspaces: local only, never part of the site.
+# Trailing slash = folder; matches at any depth.
+.agents/
+.claude/
+Claude outputs/
+CLAUDE.md
 
 # Local one-off scripts stay untracked, EXCEPT the image optimizer: the
 # npm "prebuild" step runs it on every build, so it must be in the repo.

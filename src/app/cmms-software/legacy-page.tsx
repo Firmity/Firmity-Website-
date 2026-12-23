@@ -247,6 +247,10 @@ export default function CmmsSoftwarePage() {
             or go deeper on{" "}
             <Link href="/assets-spares-automation" className={LINK}>
               asset & spares automation
+            </Link>{" "}
+            and{" "}
+            <Link href="/facility-task-automation" className={LINK}>
+              preventive maintenance and task automation
             </Link>
             .
           </p>
