@@ -81,6 +81,17 @@ function variantFor(input: ContactAckInput): Variant {
           "If it looks like a fit, we set up a demo.",
         ],
       }
+    case "free-trial":
+      return {
+        what: "free trial registration",
+        intro:
+          "You are signed up for the 90-day free trial of Firmity Visitor & Complaints Management. Your login credentials will be sent to this email address.",
+        steps: [
+          "We set up Firmity Visitor & Complaints Management for you.",
+          "Your login credentials arrive at this email address.",
+          "Your 90-day free trial begins.",
+        ],
+      }
     case "question":
       return {
         what: "question",

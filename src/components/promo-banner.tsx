@@ -1,6 +1,11 @@
+"use client"
+
 // ─── Promo bar (Christmas 2026: 90-day free trial) ────────────────────────────
 // Rendered INSIDE the sticky <header> in navigation.tsx, directly under the
 // nav row, so it sticks to the navbar and slides away/back with it.
+// A click opens the free-trial registration modal (xmas-trial-modal.tsx). The
+// bar is still a real link to the contact form, so it works before JS loads,
+// with JS disabled, and on middle-click / open-in-new-tab.
 //
 // Built as live HTML, not the 1920×242 artwork as one <img>: that image keeps
 // its 8:1 ratio, so it is either ~160px tall on desktop (too thick, pushes the
@@ -19,17 +24,40 @@
 // The height must stay equal to PROMO_BAR.height: HEADER_HEIGHT (site-chrome.ts)
 // and globals.css scroll-padding-top are computed from it.
 
+import dynamic from "next/dynamic"
 import Image from "next/image"
 import Link from "next/link"
+import { useCallback, useState, type MouseEvent } from "react"
 
 import { PROMO_BAR } from "@/src/lib/site-chrome"
 
+// Loaded only when first opened: keeps the modal's code out of every page's
+// initial bundle (the bar itself renders on every marketing page).
+const XmasTrialModal = dynamic(() => import("@/src/components/xmas-trial-modal").then((m) => m.XmasTrialModal), {
+  ssr: false,
+})
+
 export function PromoBanner() {
+  const [open, setOpen] = useState(false)
+  const [loaded, setLoaded] = useState(false)
+  const closeModal = useCallback(() => setOpen(false), [])
+
+  const openModal = (e: MouseEvent<HTMLAnchorElement>) => {
+    // Let modified clicks (new tab / window) fall through to the contact link.
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return
+    e.preventDefault()
+    setLoaded(true)
+    setOpen(true)
+  }
+
   if (!PROMO_BAR.enabled) return null
 
   return (
+    <>
     <Link
       href={PROMO_BAR.href}
+      onClick={openModal}
+      aria-haspopup="dialog"
       className="group relative block overflow-hidden text-white outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white"
       style={{
         height: PROMO_BAR.height,
@@ -65,7 +93,7 @@ export function PromoBanner() {
         {/* Message: two lines on phones, one line from sm up */}
         <span className="min-w-0 font-serif leading-tight">
           <span className="block text-[12.5px] sm:hidden">
-            <span className="font-semibold">90 days free</span> on Firmity
+            <span className="font-semibold">90 days free trial</span> on Firmity
             <br />
             Visitor &amp; Complaints Management
           </span>
@@ -81,5 +109,7 @@ export function PromoBanner() {
         </span>
       </div>
     </Link>
+    {loaded && <XmasTrialModal open={open} onClose={closeModal} />}
+    </>
   )
 }
